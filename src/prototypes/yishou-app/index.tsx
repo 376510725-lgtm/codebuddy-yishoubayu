@@ -10,6 +10,9 @@ import './style.css';
 import logoImg from './logo.png';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ConfigProvider } from 'antd';
+import { AnnotationViewer } from '@axhub/annotation';
+import type { AnnotationSourceDocument } from '@axhub/annotation';
+import annotationSourceDocument from './annotation-source.json';
 import {
   HomeOutlined,
   BellOutlined,
@@ -77,6 +80,7 @@ import {
   IdcardOutlined,
   ExclamationCircleOutlined,
   QuestionCircleOutlined,
+  UnlockOutlined,
   StopOutlined,
   CloseOutlined,
   QrcodeOutlined,
@@ -105,15 +109,16 @@ import {
   FileTextOutlined,
   CloseCircleOutlined,
   InfoCircleOutlined,
+  SwapOutlined,
+  SmileFilled,
 } from '@ant-design/icons';
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
-type AppScreen = 'login' | 'main' | 'service' | 'service-zhuyu' | 'service-zhujie' | 'service-zhuyi' | 'service-zhuju' | 'service-zhuxing' | 'service-liaoyang' | 'service-activity' | 'service-yanglao' | 'service-ganchang' | 'service-juhui' | 'service-bisai' | 'health-yangsheng' | 'calendar-perpetual' | 'chat' | 'post-detail' | 'video-feed' | 'circle-detail' | 'circle-discover' | 'user-profile' | 'my-dynamics' | 'my-favorites' | 'settings' | 'my-profile' | 'contacts' | 'friend-requests' | 'notify-likes' | 'notify-thumbs' | 'notify-comments' | 'notify-fans' | 'create-select' | 'create-image' | 'create-video' | 'circle-announce' | 'circle-members' | 'circle-activity' | 'activity-detail' | 'competition-detail' | 'comment-detail' | 'address-management' | 'change-password' | 'bayu-search' | 'points-mall' | 'points-detail' | 'points-records' | 'order-detail' | 'mall-favorites' | 'mall-address' | 'account-cancellation' | 'notification-settings' | 'privacy-settings' | 'check-update' | 'about-us' | 'my-assets' | 'my-account' | 'my-points' | 'my-coupons' | 'my-redpacket' | 'income-content' | 'income-buyer' | 'friend-detail' | 'my-detail' | 'follow-list' | 'my-wallet' | 'pindan-home' | 'pindan-activity' | 'pindan-product' | 'pindan-confirm' | 'pindan-orders' | 'pindan-order-detail' | 'partner-join' | 'influencer-join' | 'medication-home' | 'medication-add' | 'medication-calendar' | 'medication-detail' | 'community-detail';
+type AppScreen = 'login' | 'main' | 'service' | 'service-zhuyu' | 'service-zhujie' | 'service-zhuyi' | 'service-zhuju' | 'service-zhuxing' | 'service-liaoyang' | 'service-activity' | 'service-yanglao' | 'service-ganchang' | 'service-juhui' | 'service-bisai' | 'health-yangsheng' | 'calendar-perpetual' | 'chat' | 'post-detail' | 'video-feed' | 'circle-detail' | 'circle-discover' | 'user-profile' | 'my-dynamics' | 'my-favorites' | 'settings' | 'my-profile' | 'contacts' | 'friend-requests' | 'notify-likes' | 'notify-thumbs' | 'notify-comments' | 'notify-fans' | 'create-image' | 'create-video' | 'circle-announce' | 'circle-members' | 'circle-activity' | 'activity-detail' | 'competition-detail' | 'comment-detail' | 'address-management' | 'change-password' | 'bayu-search' | 'points-mall' | 'points-detail' | 'points-records' | 'order-detail' | 'mall-favorites' | 'mall-address' | 'account-cancellation' | 'notification-settings' | 'privacy-settings' | 'check-update' | 'about-us' | 'my-assets' | 'my-account' | 'my-points' | 'my-coupons' | 'my-redpacket' | 'income-content' | 'income-buyer' | 'friend-detail' | 'my-detail' | 'follow-list' | 'my-wallet' | 'pindan-home' | 'pindan-activity' | 'pindan-product' | 'pindan-confirm' | 'pindan-orders' | 'pindan-order-detail' | 'partner-join' | 'influencer-join' | 'medication-home' | 'medication-add' | 'medication-calendar' | 'medication-detail' | 'payment-settings' | 'add-bank-card' | 'bank-card-detail' | 'live-home' | 'live-room' | 'live-start';
 type LoginMode = 'main' | 'phone-sms' | 'password' | 'register';
 type TabId = 'yishou' | 'bayu' | 'messages' | 'profile';
-type BayuSubTab = 'follow' | 'plaza' | 'hot' | 'circles';
-type RankSubTab = 'news' | 'labor' | 'star' | 'active';
+type BayuSubTab = 'follow' | 'plaza' | 'live' | 'circles';
 type FilterTab = 'all' | 'nearby' | 'rating' | 'price';
 type MsgType = 'text' | 'voice' | 'image';
 type MsgSender = 'me' | 'other';
@@ -249,28 +254,6 @@ interface FollowPost {
   shares?: number;
   date?: string;
   images?: string[]; // 多张图片时使用
-}
-
-interface BayoutouNews {
-  id: number;
-  title: string;
-  cover: string;       // picsum seed
-  source: string;       // 来源媒体
-  publishTime: string;  // 相对时间
-  likes: number;
-  tags: string[];
-  summary: string;      // 正文摘要
-}
-
-interface BayoutouRankUser {
-  id: number;
-  avatar: string;
-  avatarColor: string;
-  name: string;
-  ip: string;
-  primary: number;  // 作品数
-  secondary: number; // 粉丝数
-  tertiary: number;  // 获赞数
 }
 
 interface PostComment {
@@ -1335,76 +1318,16 @@ const BOTTOM_TABS = [
 ];
 
 const BAYU_SUBS = [
-  { id: 'plaza' as BayuSubTab, label: '同城' },
+  { id: 'plaza' as BayuSubTab, label: '推荐' },
   { id: 'follow' as BayuSubTab, label: '熟人' },
-  { id: 'hot' as BayuSubTab, label: '排名' },
-  { id: 'circles' as BayuSubTab, label: '霍圈子' },
-  { id: 'community' as BayuSubTab, label: '社区' },
+  { id: 'live' as BayuSubTab, label: '直播' },
+  { id: 'circles' as BayuSubTab, label: '圈子' },
 ];
 
 // ─────────────────────────────────────────────
-// Mock Data — Community Tab（社区 8大分类）
-// ─────────────────────────────────────────────
-interface CommunityCategory {
-  id: string; name: string; icon: string; contentCount: number; desc: string; cover: string;
-}
-interface CommunityContent {
-  id: number; categoryId: string; type: 'video' | 'article'; title: string; cover: string; author: string; authorAvatar: string; views: number; likes: number; duration?: string;
-}
-const COMMUNITY_CATEGORIES: CommunityCategory[] = [
-  { id: 'weight-loss', name: '欧冠减肥', icon: '🏃', contentCount: 28, desc: '中老年科学减脂，健康瘦身不反弹', cover: 'https://picsum.photos/seed/community_wl/400/160' },
-  { id: 'food', name: '巴渝美食', icon: '🍜', contentCount: 45, desc: '地道巴渝风味，家常美食教程', cover: 'https://picsum.photos/seed/community_food/400/160' },
-  { id: 'taiji', name: '养生太极', icon: '☯️', contentCount: 36, desc: '太极功法教学，修身养性', cover: 'https://picsum.photos/seed/community_taiji/400/160' },
-  { id: 'dance', name: '广场舞教学', icon: '💃', contentCount: 52, desc: '热门广场舞曲，跟练教学', cover: 'https://picsum.photos/seed/community_dance/400/160' },
-  { id: 'tcm', name: '中医推拿', icon: '🖐️', contentCount: 22, desc: '中医养生推拿，穴位保健', cover: 'https://picsum.photos/seed/community_tcm/400/160' },
-  { id: 'fishing', name: '山城钓鱼', icon: '🎣', contentCount: 19, desc: '重庆钓鱼好去处，钓友交流', cover: 'https://picsum.photos/seed/community_fish/400/160' },
-  { id: 'calligraphy', name: '书法绘画', icon: '✍️', contentCount: 31, desc: '书法绘画入门，陶冶情操', cover: 'https://picsum.photos/seed/community_call/400/160' },
-  { id: 'travel', name: '旅游打卡', icon: '📷', contentCount: 68, desc: '重庆周边游，美景打卡攻略', cover: 'https://picsum.photos/seed/community_travel/400/160' },
-];
-const COMMUNITY_CONTENTS: CommunityContent[] = [
-  // 键盘金曲弹奏
-  { id: 2101, categoryId: 'calligraphy', type: 'video', title: '《女儿情》', cover: 'https://picsum.photos/seed/piano_dnv/400/240', author: '小林老师', authorAvatar: '林', views: 28500, likes: 4320, duration: '3:42' },
-  { id: 2102, categoryId: 'calligraphy', type: 'video', title: '《一生所爱》钢琴演奏', cover: 'https://picsum.photos/seed/piano_yssa/400/240', author: '老周', authorAvatar: '周', views: 19300, likes: 3120, duration: '4:18' },
-  { id: 2103, categoryId: 'calligraphy', type: 'video', title: '《橄榄树》演唱版', cover: 'https://picsum.photos/seed/piano_glts/400/240', author: '小刘老师', authorAvatar: '刘', views: 15600, likes: 2680, duration: '5:10' },
-  // 今日练琴打卡
-  { id: 2104, categoryId: 'calligraphy', type: 'video', title: '《化蝶》练习花絮', cover: 'https://picsum.photos/seed/piano_hd/400/240', author: '琴童妈妈', authorAvatar: '妈', views: 8200, likes: 1450, duration: '2:50' },
-  { id: 2105, categoryId: 'calligraphy', type: 'video', title: '《女儿情》练习实录', cover: 'https://picsum.photos/seed/piano_dnv2/400/240', author: '老陈', authorAvatar: '陈', views: 12300, likes: 2010, duration: '3:15' },
-  { id: 2106, categoryId: 'calligraphy', type: 'video', title: '《夜空中最亮的星》', cover: 'https://picsum.photos/seed/piano_yk/400/240', author: '张大爷', authorAvatar: '张', views: 17600, likes: 2980, duration: '4:25' },
-  // 太极
-  { id: 2001, categoryId: 'taiji', type: 'video', title: '太极拳24式完整教学（慢动作分解）', cover: 'https://picsum.photos/seed/ctv_taiji/400/240', author: '太极刘师傅', authorAvatar: '刘', views: 12580, likes: 2341, duration: '15:30' },
-  { id: 2002, categoryId: 'taiji', type: 'video', title: '八段锦跟练版，每天一遍百病消', cover: 'https://picsum.photos/seed/ctv_baqi/400/240', author: '老赵养生堂', authorAvatar: '赵', views: 8932, likes: 1567, duration: '12:45' },
-  { id: 2015, categoryId: 'taiji', type: 'video', title: '陈氏太极推手实战教程', cover: 'https://picsum.photos/seed/ctv_tjp/400/240', author: '陈师傅', authorAvatar: '陈', views: 5630, likes: 980, duration: '20:10' },
-  // 广场舞
-  { id: 2003, categoryId: 'dance', type: 'video', title: '最炫民族风广场舞教学', cover: 'https://picsum.photos/seed/ctv_dance1/400/240', author: '红霞舞蹈队', authorAvatar: '霞', views: 35620, likes: 5230, duration: '4:20' },
-  { id: 2004, categoryId: 'dance', type: 'video', title: '小苹果广场舞分解动作', cover: 'https://picsum.photos/seed/ctv_dance2/400/240', author: '快乐舞步', authorAvatar: '舞', views: 28900, likes: 4120, duration: '5:15' },
-  { id: 2016, categoryId: 'dance', type: 'video', title: '《酒醉的蝴蝶》完整版教学', cover: 'https://picsum.photos/seed/ctv_dance3/400/240', author: '李秀英', authorAvatar: '李', views: 19800, likes: 3450, duration: '6:30' },
-  // 巴渝美食
-  { id: 2005, categoryId: 'food', type: 'video', title: '重庆小面正宗做法，麻辣鲜香', cover: 'https://picsum.photos/seed/ctv_noodle/400/240', author: '巴渝厨娘', authorAvatar: '厨', views: 42100, likes: 6780, duration: '8:30' },
-  { id: 2006, categoryId: 'food', type: 'video', title: '家常回锅肉，肥而不腻的秘诀', cover: 'https://picsum.photos/seed/ctv_meat/400/240', author: '老味道', authorAvatar: '味', views: 19500, likes: 3210, duration: '6:50' },
-  { id: 2017, categoryId: 'food', type: 'video', title: '酸辣粉家庭做法，三步搞定', cover: 'https://picsum.photos/seed/ctv_slp/400/240', author: '辣妹子', authorAvatar: '辣', views: 24500, likes: 4120, duration: '5:40' },
-  // 减肥
-  { id: 2007, categoryId: 'weight-loss', type: 'article', title: '中老年人减肥误区：这些方法越减越伤身', cover: 'https://picsum.photos/seed/cta_diet/400/240', author: '李医生谈健康', authorAvatar: '李', views: 8230, likes: 1450 },
-  { id: 2012, categoryId: 'weight-loss', type: 'video', title: '每天快走30分钟，坚持一个月身体变化', cover: 'https://picsum.photos/seed/ctv_walk/400/240', author: '健康达人', authorAvatar: '健', views: 13500, likes: 2100, duration: '5:40' },
-  { id: 2018, categoryId: 'weight-loss', type: 'video', title: '中老年居家燃脂操，简单易学', cover: 'https://picsum.photos/seed/ctv_rzq/400/240', author: '健身王老师', authorAvatar: '王', views: 9800, likes: 1680, duration: '18:30' },
-  // 中医推拿
-  { id: 2008, categoryId: 'tcm', type: 'article', title: '十个常用穴位图解，每天按揉养生保健', cover: 'https://picsum.photos/seed/cta_tcm/400/240', author: '中医养生百科', authorAvatar: '中', views: 15600, likes: 2830 },
-  { id: 2019, categoryId: 'tcm', type: 'video', title: '颈椎病自我按摩，手把手教你', cover: 'https://picsum.photos/seed/ctv_jzb/400/240', author: '老中医', authorAvatar: '医', views: 22400, likes: 3980, duration: '10:15' },
-  { id: 2020, categoryId: 'tcm', type: 'video', title: '足底反射区按摩助眠法', cover: 'https://picsum.photos/seed/ctv_zd/400/240', author: '孙阿姨', authorAvatar: '孙', views: 11800, likes: 2130, duration: '8:20' },
-  // 山城钓鱼
-  { id: 2011, categoryId: 'fishing', type: 'article', title: '重庆长江边最佳钓鱼点大盘点', cover: 'https://picsum.photos/seed/cta_fish/400/240', author: '钓鱼高手', authorAvatar: '钓', views: 11000, likes: 1980 },
-  { id: 2021, categoryId: 'fishing', type: 'video', title: '夏季夜钓鲤鱼实战分享', cover: 'https://picsum.photos/seed/ctv_yz/400/240', author: '老周', authorAvatar: '周', views: 7600, likes: 1320, duration: '12:40' },
-  { id: 2022, categoryId: 'fishing', type: 'video', title: '嘉陵江野钓，意外上大物', cover: 'https://picsum.photos/seed/ctv_jlj/400/240', author: '钓友阿强', authorAvatar: '强', views: 14600, likes: 2570, duration: '15:10' },
-  // 书法绘画（也是"键盘金曲"分类的来源：复用 calligraphy id）
-  { id: 2010, categoryId: 'calligraphy', type: 'video', title: '楷书入门教程：基本笔画写法', cover: 'https://picsum.photos/seed/ctv_call/400/240', author: '墨香居士', authorAvatar: '墨', views: 7520, likes: 1230, duration: '18:00' },
-  { id: 2023, categoryId: 'calligraphy', type: 'video', title: '国画写意牡丹入门', cover: 'https://picsum.photos/seed/ctv_mud/400/240', author: '老画家', authorAvatar: '画', views: 5400, likes: 920, duration: '22:30' },
-  // 旅游打卡
-  { id: 2009, categoryId: 'travel', type: 'video', title: '重庆武隆天生三桥绝美风光', cover: 'https://picsum.photos/seed/ctv_wulong/400/240', author: '行者老张', authorAvatar: '张', views: 19800, likes: 3560, duration: '10:20' },
-  { id: 2024, categoryId: 'travel', type: 'video', title: '磁器口古镇一日游攻略', cover: 'https://picsum.photos/seed/ctv_cqk/400/240', author: '李秀英', authorAvatar: '李', views: 12300, likes: 2180, duration: '8:50' },
-  { id: 2025, categoryId: 'travel', type: 'video', title: '洪崖洞夜景航拍', cover: 'https://picsum.photos/seed/ctv_hyd/400/240', author: '老张', authorAvatar: '张', views: 24600, likes: 4280, duration: '4:30' },
-];
 
 // ─────────────────────────────────────────────
-// Mock Data — Chat Rooms（霍圈子·在线聊天室）
+// Mock Data — Chat Rooms（圈子·在线聊天室）
 // ─────────────────────────────────────────────
 interface ChatRoom {
   id: number; name: string; tags: { name: string; color: string }[]; online: number; members: number; lastMsg: string; lastTime: string; desc: string;
@@ -1444,6 +1367,50 @@ const FOLLOW_POSTS: FollowPost[] = [
 ];
 
 const VIDEO_POSTS = FOLLOW_POSTS.filter(p => p.type === 'video');
+
+// 益寿首页瀑布流视频数据（健康养生/广场舞/才艺等适老主题）
+const YISHOU_VIDEOS: FollowPost[] = [
+  { id: 101, userId: 1, user: '李秀英', avatar: '李', avatarColor: '#FF6B35', type: 'video', coverSeed: 'yishou_dance', coverHeight: 238, title: '清晨广场舞《最炫民族风》，姐妹们一起动起来', likes: 1286, comments: 96, saves: 210, shares: 45 },
+  { id: 102, userId: 3, user: '张师傅', avatar: '张', avatarColor: '#1677FF', type: 'video', coverSeed: 'yishou_taichi', coverHeight: 208, title: '八式太极拳完整教学，跟着练强身健体', likes: 980, comments: 72, saves: 165, shares: 38 },
+  { id: 103, userId: 4, user: '赵美云', avatar: '赵', avatarColor: '#EB2F96', type: 'video', coverSeed: 'yishou_cook', coverHeight: 178, title: '少油少盐的家常菜，健康又下饭', likes: 1520, comments: 118, saves: 230, shares: 56 },
+  { id: 104, userId: 5, user: '陈大叔', avatar: '陈', avatarColor: '#722ED1', type: 'video', coverSeed: 'yishou_shufa', coverHeight: 252, title: '楷书「福寿康宁」，一笔一划都是祝福', likes: 756, comments: 48, saves: 98, shares: 22 },
+  { id: 105, userId: 6, user: '刘奶奶', avatar: '刘', avatarColor: '#13C2C2', type: 'video', coverSeed: 'yishou_hua', coverHeight: 166, title: '阳台上的花开了，插一束送给邻居', likes: 688, comments: 40, saves: 76, shares: 18 },
+  { id: 106, userId: 2, user: '王翠华', avatar: '王', avatarColor: '#52C41A', type: 'video', coverSeed: 'yishou_fish', coverHeight: 226, title: '江边垂钓半日，收获满满的一天', likes: 1120, comments: 84, saves: 140, shares: 30 },
+  { id: 107, userId: 6, user: '刘奶奶', avatar: '刘', avatarColor: '#13C2C2', type: 'video', coverSeed: 'yishou_bianzhi', coverHeight: 174, title: '给孙子织的毛衣完成啦，满满都是爱', likes: 1350, comments: 102, saves: 188, shares: 42 },
+  { id: 108, userId: 1, user: '李秀英', avatar: '李', avatarColor: '#FF6B35', type: 'video', coverSeed: 'yishou_lvyou', coverHeight: 244, title: '武隆天生三桥一日游，风景美不胜收', likes: 1680, comments: 135, saves: 260, shares: 68 },
+  { id: 109, userId: 3, user: '张师傅', avatar: '张', avatarColor: '#1677FF', type: 'video', coverSeed: 'yishou_jiankang', coverHeight: 158, title: '秋冬养生三件事，中老年一定要知道', likes: 2100, comments: 186, saves: 320, shares: 98 },
+  { id: 110, userId: 5, user: '陈大叔', avatar: '陈', avatarColor: '#722ED1', type: 'video', coverSeed: 'yishou_xiqu', coverHeight: 198, title: '川剧变脸绝活，看得过瘾！', likes: 930, comments: 66, saves: 120, shares: 35 },
+  { id: 111, userId: 2, user: '王翠华', avatar: '王', avatarColor: '#52C41A', type: 'video', coverSeed: 'yishou_hechang', coverHeight: 186, title: '老年合唱团排练《我和我的祖国》', likes: 1450, comments: 110, saves: 175, shares: 52 },
+  { id: 112, userId: 4, user: '赵美云', avatar: '赵', avatarColor: '#EB2F96', type: 'video', coverSeed: 'yishou_yuanyi', coverHeight: 232, title: '楼顶小菜园丰收了，自己种的菜最放心', likes: 875, comments: 58, saves: 105, shares: 25 },
+  { id: 113, userId: 6, user: '刘奶奶', avatar: '刘', avatarColor: '#13C2C2', type: 'video', coverSeed: 'yishou_qipai', coverHeight: 162, title: '和老伙计下棋，一局定胜负', likes: 542, comments: 32, saves: 48, shares: 12 },
+  { id: 114, userId: 1, user: '李秀英', avatar: '李', avatarColor: '#FF6B35', type: 'video', coverSeed: 'yishou_shougong', coverHeight: 216, title: '旧毛线变废为宝，教你做杯垫', likes: 760, comments: 54, saves: 132, shares: 28 },
+  { id: 115, userId: 3, user: '张师傅', avatar: '张', avatarColor: '#1677FF', type: 'video', coverSeed: 'yishou_shan', coverHeight: 190, title: '太极扇表演《夕阳红》，动作行云流水', likes: 1180, comments: 88, saves: 156, shares: 40 },
+  { id: 116, userId: 5, user: '陈大叔', avatar: '陈', avatarColor: '#722ED1', type: 'video', coverSeed: 'yishou_jianshen', coverHeight: 246, title: '居家健身操20分钟，每天坚持身体好', likes: 1950, comments: 142, saves: 288, shares: 76 },
+];
+
+interface LiveRoom {
+  id: number;
+  anchor: string;
+  avatar: string;
+  avatarColor: string;
+  title: string;
+  category: string;
+  viewers: number;
+  status: 'live' | 'upcoming';
+  coverSeed: string;
+  startTime?: string;
+}
+
+const LIVE_ROOMS: LiveRoom[] = [
+  { id: 1, anchor: '王医生', avatar: '王', avatarColor: '#1677FF', title: '秋冬养生知多少，中老年健康课堂', category: '健康讲座', viewers: 2356, status: 'live', coverSeed: 'live_health' },
+  { id: 2, anchor: '刘老师', avatar: '刘', avatarColor: '#13C2C2', title: '八段锦直播教学，一起练出好身体', category: '健身养生', viewers: 1890, status: 'live', coverSeed: 'live_taichi' },
+  { id: 3, anchor: '广场舞张姐', avatar: '张', avatarColor: '#FF6B35', title: '今晚广场舞带练，新舞教学', category: '广场舞', viewers: 3521, status: 'live', coverSeed: 'live_dance' },
+  { id: 4, anchor: '陈大厨', avatar: '陈', avatarColor: '#722ED1', title: '家常菜直播：红烧肉这样做不油腻', category: '美食', viewers: 1245, status: 'live', coverSeed: 'live_cook' },
+  { id: 5, anchor: '赵阿姨', avatar: '赵', avatarColor: '#EB2F96', title: '插花入门教学，让家里充满生机', category: '手工艺术', viewers: 876, status: 'live', coverSeed: 'live_flower' },
+  { id: 6, anchor: '李老师', avatar: '李', avatarColor: '#52C41A', title: '京剧票友会，唱段赏析与交流', category: '戏曲', viewers: 1530, status: 'live', coverSeed: 'live_opera' },
+  { id: 7, anchor: '孙教练', avatar: '孙', avatarColor: '#FA8C16', title: '八段锦教学（预告）', category: '健身养生', viewers: 0, status: 'upcoming', coverSeed: 'live_coming1', startTime: '明天 14:00' },
+  { id: 8, anchor: '周医生', avatar: '周', avatarColor: '#13C2C2', title: '中医养生讲座（预告）', category: '健康讲座', viewers: 0, status: 'upcoming', coverSeed: 'live_coming2', startTime: '后天 19:30' },
+];
 
 const FOLLOW_COMMENTS: PostComment[] = [
   { id: 1, user: '张师傅', avatar: '张', color: '#1677FF', content: '跳得真好！下次带我一起去！', likes: 12, time: '1小时前' },
@@ -1528,60 +1495,6 @@ const HOT_POSTS: FollowPost[] = [
 const HOT_VIDEO_POSTS = HOT_POSTS.filter(p => p.type === 'video');
 
 // ─────────────────────────────────────────────
-// Mock Data — 巴渝排名专区
-// ─────────────────────────────────────────────
-const BAYUTOU_NEWS: BayoutouNews[] = [
-  { id: 1001, title: '重庆出台养老服务新政策，60岁以上老人享更多便利', cover: 'news_policy', source: '华龙网', publishTime: '2小时前', likes: 2341, tags: ['政策', '养老'], summary: '重庆市近日发布养老服务新政策，进一步扩大高龄津贴覆盖范围，提升居家养老服务质量，让更多老年人享受到便捷高效的养老服务。' },
-  { id: 1002, title: '解放碑广场舞大赛报名开启，冠军可获万元奖金', cover: 'news_dance', source: '上游新闻', publishTime: '5小时前', likes: 1892, tags: ['活动', '文化'], summary: '2026年重庆市广场舞大赛正式开启报名，面向全市50岁以上中老年群体，设置丰厚奖金，鼓励老年人展示风采、舞出健康。' },
-  { id: 1003, title: '专家提醒：春季养生注意这几点，中老年人必看', cover: 'news_health', source: '重庆日报', publishTime: '8小时前', likes: 3104, tags: ['健康', '养生'], summary: '春季是养生的关键时节，专家建议老年人注意饮食清淡、适度运动、保持心情愉悦，同时做好花粉过敏等春季常见病的预防措施。' },
-  { id: 1004, title: '南岸区老年大学秋季招生启动，书法绘画太极拳应有尽有', cover: 'news_school', source: '第1眼', publishTime: '2026-04-22', likes: 1567, tags: ['教育', '兴趣'], summary: '南岸区老年大学2026年秋季学期招生工作已全面启动，涵盖书法、绘画、太极拳、电脑入门等十余门课程，欢迎中老年朋友踊跃报名。' },
-  { id: 1005, title: '嘉陵江畔新建健身步道，晨练老人纷纷点赞', cover: 'news_walk', source: '华龙网', publishTime: '2026-04-22', likes: 987, tags: ['健身', '城市'], summary: '嘉陵江北岸新修的健身步道近日正式向市民开放，步道全长3公里，配备休息座椅和饮水点，成为周边老年人晨练的新去处。' },
-  { id: 1006, title: '重庆医保个人账户可全家共用，报销范围进一步扩大', cover: 'news_medical', source: '上游新闻', publishTime: '2天前', likes: 4521, tags: ['医保', '民生'], summary: '重庆市医保政策再升级，职工医保个人账户资金可共济给配偶、父母、子女使用，同时扩大了门诊报销药品目录，切实减轻家庭医疗负担。' },
-  { id: 1007, title: '洪崖洞夜景再升级，灯光秀吸引上万游客打卡', cover: 'news_tour', source: '重庆日报', publishTime: '2天前', likes: 3218, tags: ['旅游', '文化'], summary: '洪崖洞景区夜景灯光全面升级，全新设计的灯光秀每晚吸引上万名游客前来观赏，成为重庆夜游的新名片。' },
-  { id: 1008, title: '社区义诊进小区，知名专家为老年人面对面答疑', cover: 'news_clinic', source: '第1眼', publishTime: '3天前', likes: 1834, tags: ['健康', '公益'], summary: '渝中区多个社区近日开展免费义诊活动，邀请三甲医院心内科、神经内科专家坐诊，为辖区老年人提供健康咨询和用药指导服务。' },
-  { id: 1009, title: '重庆首家智慧养老院投入运营，机器人送餐送药', cover: 'news_elderly', source: '华龙网', publishTime: '3天前', likes: 2657, tags: ['科技', '养老'], summary: '重庆市首家智慧养老院在江北区正式投入运营，配备智能床垫、送餐机器人、健康监测系统等设备，为入住老人提供24小时智能化照护服务。' },
-  { id: 1010, title: '长江索道北站新设无障碍通道，轮椅游客点赞', cover: 'news_access', source: '上游新闻', publishTime: '4天前', likes: 1203, tags: ['民生', '旅游'], summary: '长江索道北站近日完成无障碍设施改造，新设轮椅升降平台和语音播报系统，方便老年和行动不便游客乘坐索道欣赏两岸风光。' },
-];
-
-const BAYUTOU_LABOR: BayoutouRankUser[] = [
-  { id: 11, avatar: '陈', avatarColor: '#FA8C16', name: '陈大爷', ip: '重庆', primary: 328, secondary: 2860, tertiary: 12453 },
-  { id: 12, avatar: '孙', avatarColor: '#52C41A', name: '孙阿姨', ip: '重庆', primary: 295, secondary: 2350, tertiary: 9876 },
-  { id: 1, avatar: '李', avatarColor: '#FF6B35', name: '李秀英', ip: '重庆', primary: 271, secondary: 2120, tertiary: 8421 },
-  { id: 2, avatar: '王', avatarColor: '#722ED1', name: '王翠华', ip: '重庆', primary: 243, secondary: 1890, tertiary: 7654 },
-  { id: 13, avatar: '刘', avatarColor: '#1677FF', name: '刘大叔', ip: '重庆', primary: 218, secondary: 1650, tertiary: 6543 },
-  { id: 14, avatar: '吴', avatarColor: '#EB2F96', name: '吴奶奶', ip: '重庆', primary: 196, secondary: 1420, tertiary: 5432 },
-  { id: 16, avatar: '郑', avatarColor: '#13C2C2', name: '郑阿姨', ip: '重庆', primary: 175, secondary: 1180, tertiary: 4321 },
-  { id: 17, avatar: '冯', avatarColor: '#FA8C16', name: '冯大叔', ip: '重庆', primary: 158, secondary: 960, tertiary: 3876 },
-  { id: 18, avatar: '蒋', avatarColor: '#FAAD14', name: '蒋奶奶', ip: '重庆', primary: 143, secondary: 820, tertiary: 3210 },
-  { id: 4, avatar: '赵', avatarColor: '#EB2F96', name: '赵大爷', ip: '重庆', primary: 127, secondary: 650, tertiary: 2654 },
-];
-
-const BAYUTOU_CELEBRITY: BayoutouRankUser[] = [
-  { id: 3, avatar: '张', avatarColor: '#1677FF', name: '张大爷', ip: '重庆', primary: 156, secondary: 28600, tertiary: 156780 },
-  { id: 201, avatar: '周', avatarColor: '#722ED1', name: '周奶奶', ip: '重庆', primary: 142, secondary: 25300, tertiary: 134560 },
-  { id: 11, avatar: '陈', avatarColor: '#FA8C16', name: '陈大爷', ip: '重庆', primary: 128, secondary: 22100, tertiary: 112340 },
-  { id: 1, avatar: '李', avatarColor: '#FF6B35', name: '李秀英', ip: '重庆', primary: 115, secondary: 19800, tertiary: 98760 },
-  { id: 2, avatar: '王', avatarColor: '#52C41A', name: '王翠华', ip: '重庆', primary: 102, secondary: 17500, tertiary: 86540 },
-  { id: 12, avatar: '孙', avatarColor: '#52C41A', name: '孙阿姨', ip: '重庆', primary: 95, secondary: 15200, tertiary: 74320 },
-  { id: 14, avatar: '吴', avatarColor: '#EB2F96', name: '吴奶奶', ip: '重庆', primary: 86, secondary: 13100, tertiary: 62180 },
-  { id: 13, avatar: '刘', avatarColor: '#1677FF', name: '刘大叔', ip: '重庆', primary: 78, secondary: 11400, tertiary: 54320 },
-  { id: 16, avatar: '郑', avatarColor: '#13C2C2', name: '郑阿姨', ip: '重庆', primary: 68, secondary: 9800, tertiary: 43210 },
-  { id: 17, avatar: '冯', avatarColor: '#FA8C16', name: '冯大叔', ip: '重庆', primary: 56, secondary: 8200, tertiary: 36540 },
-];
-
-const BAYUTOU_ACTIVE: BayoutouRankUser[] = [
-  { id: 301, avatar: '黄', avatarColor: '#FAAD14', name: '黄奶奶', ip: '重庆渝中', primary: 89, secondary: 3241, tertiary: 8760 },
-  { id: 302, avatar: '苏', avatarColor: '#EB2F96', name: '苏阿姨', ip: '重庆江北', primary: 76, secondary: 2956, tertiary: 8120 },
-  { id: 303, avatar: '胡', avatarColor: '#722ED1', name: '胡大爷', ip: '重庆南岸', primary: 68, secondary: 2780, tertiary: 7650 },
-  { id: 304, avatar: '杨', avatarColor: '#1677FF', name: '杨奶奶', ip: '重庆沙坪坝', primary: 62, secondary: 2543, tertiary: 7210 },
-  { id: 305, avatar: '徐', avatarColor: '#52C41A', name: '徐大叔', ip: '重庆九龙坡', primary: 55, secondary: 2312, tertiary: 6890 },
-  { id: 306, avatar: '朱', avatarColor: '#FF6B35', name: '朱阿姨', ip: '重庆渝北', primary: 48, secondary: 2178, tertiary: 6430 },
-  { id: 307, avatar: '马', avatarColor: '#13C2C2', name: '马大爷', ip: '重庆大渡口', primary: 42, secondary: 1987, tertiary: 5980 },
-  { id: 308, avatar: '唐', avatarColor: '#FA8C16', name: '唐奶奶', ip: '重庆巴南', primary: 36, secondary: 1821, tertiary: 5540 },
-  { id: 309, avatar: '郭', avatarColor: '#FAAD14', name: '郭大叔', ip: '重庆北碚', primary: 31, secondary: 1654, tertiary: 5120 },
-  { id: 310, avatar: '何', avatarColor: '#EB2F96', name: '何阿姨', ip: '重庆璧山', primary: 25, secondary: 1498, tertiary: 4780 },
-];
-
 // ─────────────────────────────────────────────
 // Mock Data — Circle Posts
 // ─────────────────────────────────────────────
@@ -1862,7 +1775,7 @@ const AgreementCheckbox: React.FC<CheckboxProps> = ({ checked, onChange }) => (
   </button>
 );
 
-const PhoneSMSScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void; onSwitchToPassword: () => void }> = ({ onBack, onLoginSuccess, onSwitchToPassword }) => {
+const PhoneSMSScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void; onSwitchToPassword: () => void; onGoRegister: () => void }> = ({ onBack, onLoginSuccess, onSwitchToPassword, onGoRegister }) => {
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [countdown, setCountdown] = useState(0);
@@ -1984,6 +1897,14 @@ const PhoneSMSScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void;
             切换为密码登录
           </button>
         </div>
+
+        {/* 立即注册入口 */}
+        <div className="flex items-center justify-center gap-1" style={{ marginTop: 10 }}>
+          <span style={{ fontSize: 13, color: '#B07050' }}>还没有账号？</span>
+          <button onClick={onGoRegister} className="border-0 bg-transparent cursor-pointer p-0" style={{ color: PRIMARY, fontSize: 13, fontWeight: 700 }}>
+            立即注册
+          </button>
+        </div>
       </div>
 
       {/* 用户协议/隐私政策弹窗 */}
@@ -2012,7 +1933,7 @@ const PhoneSMSScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void;
   );
 };
 
-const PasswordScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void; onSwitchToSMS: () => void }> = ({ onBack, onLoginSuccess, onSwitchToSMS }) => {
+const PasswordScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void; onSwitchToSMS: () => void; onGoRegister: () => void }> = ({ onBack, onLoginSuccess, onSwitchToSMS, onGoRegister }) => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -2149,6 +2070,14 @@ const PasswordScreen: React.FC<{ onBack: () => void; onLoginSuccess: () => void;
         <div className="flex justify-center mt-3">
           <button onClick={onSwitchToSMS} className="border-0 bg-transparent cursor-pointer p-0" style={{ color: PRIMARY, fontSize: 14 }}>
             切换为验证码登录
+          </button>
+        </div>
+
+        {/* 立即注册入口 */}
+        <div className="flex items-center justify-center gap-1" style={{ marginTop: 10 }}>
+          <span style={{ fontSize: 13, color: '#B07050' }}>还没有账号？</span>
+          <button onClick={onGoRegister} className="border-0 bg-transparent cursor-pointer p-0" style={{ color: PRIMARY, fontSize: 13, fontWeight: 700 }}>
+            立即注册
           </button>
         </div>
       </div>
@@ -2664,8 +2593,18 @@ const MainLoginScreen: React.FC<MainLoginScreenProps> = ({ onNavigate, onLoginSu
         <div style={{ fontSize: 14, color: '#B07050', marginTop: 16, letterSpacing: 1 }}>记录美好生活 · 陪伴每一天</div>
       </div>
 
-      {/* 登录/注册按钮区域 - 垂直居中布局 */}
+      {/* 登录按钮区域 - 垂直居中布局 */}
       <div className="flex flex-col items-center justify-center flex-1 px-8 gap-5">
+        {/* 微信登录按钮 - 点击进入注册页面 */}
+        <button
+          onClick={() => onNavigate('register')}
+          className="w-full rounded-2xl text-white font-bold cursor-pointer border-0 active:scale-95 transition-transform flex items-center justify-center gap-2"
+          style={{ height: 58, background: '#07C160', fontSize: 18, boxShadow: '0 6px 18px rgba(7,193,96,0.28)' }}
+        >
+          <WechatOutlined style={{ fontSize: 22, color: '#FFFFFF' }} />
+          微信登录
+        </button>
+
         {/* 手机号登录按钮 */}
         <button
           onClick={() => onNavigate('phone-sms')}
@@ -2673,15 +2612,6 @@ const MainLoginScreen: React.FC<MainLoginScreenProps> = ({ onNavigate, onLoginSu
           style={{ height: 58, background: 'linear-gradient(90deg, #FF6B35 0%, #FFAA5A 100%)', fontSize: 18, boxShadow: '0 6px 18px rgba(255,107,53,0.35)' }}
         >
           手机号登录
-        </button>
-
-        {/* 立即注册按钮 */}
-        <button
-          onClick={() => onNavigate('register')}
-          className="w-full rounded-2xl font-bold cursor-pointer border-0 active:scale-95 transition-transform"
-          style={{ height: 58, background: 'white', fontSize: 18, boxShadow: '0 3px 10px rgba(0,0,0,0.08)', border: '2px solid rgba(255,107,53,0.3)', color: '#FF6B35' }}
-        >
-          立即注册
         </button>
       </div>
     </div>
@@ -3011,6 +2941,58 @@ const ShareSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     : <Icon style={{ fontSize: 28, color: opt.color }} />}
                 </div>
                 <span style={{ fontSize: 12, color: '#444' }}>{isCopyDone ? '已复制' : opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="px-4 pt-2">
+          <button onClick={onClose}
+            className="w-full rounded-2xl border-0 cursor-pointer font-medium"
+            style={{ height: 52, background: '#F5F5F5', fontSize: 16, color: '#555' }}>取消</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// ── CREATE POST SHEET (底部发布弹窗) ──────────
+// ─────────────────────────────────────────────
+const CreatePostSheet: React.FC<{
+  onClose: () => void;
+  onSelectVideo: () => void;
+  onSelectText: () => void;
+  onSelectLive: () => void;
+}> = ({ onClose, onSelectVideo, onSelectText, onSelectLive }) => {
+  const OPTIONS = [
+    { key: 'video', label: '发视频', Icon: VideoCameraOutlined, bg: 'linear-gradient(135deg, #1677FF 0%, #5BA4FF 100%)', onClick: onSelectVideo },
+    { key: 'text', label: '发文字', Icon: EditOutlined, bg: 'linear-gradient(135deg, #FF6B35 0%, #FFAA5A 100%)', onClick: onSelectText },
+    { key: 'live', label: '开直播', Icon: PlayCircleFilled, bg: 'linear-gradient(135deg, #F5222D 0%, #FF7875 100%)', onClick: onSelectLive },
+  ];
+  return (
+    <div className="absolute inset-0 z-[400] flex items-end"
+      style={{ background: 'rgba(0,0,0,0.45)' }}
+      onClick={onClose}>
+      <div className="w-full bg-white rounded-t-3xl" style={{ paddingBottom: 24 }}
+        onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-center pt-3 pb-1">
+          <div style={{ width: 36, height: 4, background: '#E0E0E0', borderRadius: 2 }} />
+        </div>
+        <div className="px-4 pt-3 pb-1 text-center" style={{ fontSize: 14, color: '#888' }}>发布</div>
+        <div className="flex justify-around px-4 py-5">
+          {OPTIONS.map((opt) => {
+            const { Icon } = opt;
+            return (
+              <button
+                key={opt.key}
+                onClick={opt.onClick}
+                className="flex flex-col items-center gap-2.5 border-0 bg-transparent cursor-pointer active:scale-95 transition-transform"
+              >
+                <div className="flex items-center justify-center rounded-full"
+                  style={{ width: 62, height: 62, background: opt.bg, boxShadow: '0 6px 16px rgba(0,0,0,0.12)' }}>
+                  <Icon style={{ fontSize: 30, color: 'white' }} />
+                </div>
+                <span style={{ fontSize: 13, color: '#333', fontWeight: 500 }}>{opt.label}</span>
               </button>
             );
           })}
@@ -3392,115 +3374,307 @@ const ServiceImageTile: React.FC<ServiceImageTileProps> = ({ label, image, onCli
   </button>
 );
 
-const YishouTab: React.FC<{ onOpenService: (label: string) => void; onOpenHealth: (label: string) => void; onNavigate: (screen: AppScreen) => void; onOpenActivity: (activity: LocalActivity) => void }> = ({ onOpenService, onOpenHealth, onNavigate, onOpenActivity }) => (
-  <div className="flex flex-col gap-4 pb-6" style={{ background: 'linear-gradient(160deg, #FFF3E8 0%, #FFF8F0 40%, #FFF0F5 70%, #F0F4FF 100%)', minHeight: '100%' }}>
-    <div className="mx-4 mt-4 rounded-3xl p-5 text-white" style={{ background: 'linear-gradient(135deg, #FF6B35 0%, #FF9A56 100%)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>早上好，张大爷</div>
-        <button
-          onClick={() => onNavigate('calendar-perpetual')}
-          className="flex items-center justify-center rounded-full border-0 cursor-pointer active:scale-95 transition-transform"
-          style={{ width: 36, height: 36, background: 'rgba(255,255,255,0.25)' }}
-        >
-          <CalendarOutlined style={{ fontSize: 18, color: 'white' }} />
-        </button>
+const YishouTab: React.FC<{ onNavigate: (screen: AppScreen) => void; onOpenVideo: (post: FollowPost) => void }> = ({ onNavigate, onOpenVideo }) => {
+  const topEntries = [
+    { key: 'activity', label: '活动', sub: '精彩活动', Icon: FireOutlined, screen: 'service-activity' as AppScreen, bg: 'linear-gradient(135deg, #FF6B35 0%, #FF9A56 100%)' },
+    { key: 'calendar', label: '万年历', sub: '每日黄历', Icon: CalendarOutlined, screen: 'calendar-perpetual' as AppScreen, bg: 'linear-gradient(135deg, #13C2C2 0%, #36CFC9 100%)' },
+    { key: 'live', label: '看直播', sub: '精彩直播', Icon: VideoCameraOutlined, screen: 'live-home' as AppScreen, bg: 'linear-gradient(135deg, #F5222D 0%, #FF7875 100%)' },
+  ];
+  const formatCount = (n: number) => (n >= 10000 ? `${(n / 10000).toFixed(1)}万` : String(n));
+  return (
+    <div className="flex flex-col" style={{ background: 'linear-gradient(160deg, #FFF3E8 0%, #FFF8F0 40%, #FFF0F5 70%, #F0F4FF 100%)', minHeight: '100%' }}>
+      {/* 顶部三入口 */}
+      <div className="flex gap-2 px-4 pt-4">
+        {topEntries.map((e) => {
+          const Icon = e.Icon;
+          return (
+            <button
+              key={e.key}
+              onClick={() => onNavigate(e.screen)}
+              className="flex items-center gap-1.5 rounded-2xl text-white border-0 cursor-pointer active:scale-[0.97] transition-transform"
+              style={{ flex: 1, background: e.bg, padding: '12px 8px', boxShadow: '0 4px 14px rgba(0,0,0,0.10)', minWidth: 0 }}
+            >
+              <span className="flex items-center justify-center rounded-xl flex-shrink-0" style={{ width: 30, height: 30, background: 'rgba(255,255,255,0.22)' }}>
+                <Icon style={{ fontSize: 18, color: 'white' }} />
+              </span>
+              <span className="flex flex-col items-start min-w-0">
+                <span style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2 }}>{e.label}</span>
+                <span style={{ fontSize: 10, opacity: 0.9, marginTop: 2, lineHeight: 1.2 }}>{e.sub}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <div style={{ fontSize: 14, opacity: 0.9 }}>今天重庆 26°C 晴，适合出门活动</div>
-    </div>
 
-    <div className="mx-4">
-      <div className="flex items-center justify-between mb-3">
-        <span style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>活动节目</span>
-        <button
-          onClick={() => onOpenService('活动节目')}
-          className="flex items-center gap-1 border-0 bg-transparent cursor-pointer active:opacity-70"
-          style={{ padding: 0 }}
-        >
-          <span style={{ fontSize: 13, color: PRIMARY, fontWeight: 500 }}>查看更多</span>
-          <RightOutlined style={{ fontSize: 11, color: PRIMARY }} />
+      {/* 瀑布流视频 */}
+      <div className="flex-1 px-3 pb-6 mt-3">
+        <div style={{ columns: 2, columnGap: 10 }}>
+          {YISHOU_VIDEOS.map((v) => (
+            <div
+              key={v.id}
+              onClick={() => onOpenVideo(v)}
+              className="cursor-pointer active:scale-[0.98] transition-transform"
+              style={{ breakInside: 'avoid', marginBottom: 10, background: 'white', borderRadius: 14, overflow: 'hidden', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}
+            >
+              <div style={{ position: 'relative', width: '100%', height: v.coverHeight, overflow: 'hidden' }}>
+                <img
+                  src={`https://picsum.photos/seed/${v.coverSeed}/360/${v.coverHeight}`}
+                  alt={v.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <div className="flex items-center justify-center rounded-full" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 40, height: 40, background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(2px)' }}>
+                  <PlayCircleFilled style={{ fontSize: 26, color: 'white' }} />
+                </div>
+                <div className="flex items-center gap-1" style={{ position: 'absolute', left: 8, bottom: 8, background: 'rgba(0,0,0,0.45)', color: 'white', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>
+                  <PlayCircleOutlined style={{ fontSize: 11 }} />
+                  视频
+                </div>
+              </div>
+              <div style={{ padding: '9px 10px 10px' }}>
+                <div className="line-clamp-2" style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A', lineHeight: 1.4, minHeight: 40 }}>{v.title}</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                    <div className="flex items-center justify-center rounded-full text-white flex-shrink-0" style={{ width: 24, height: 24, background: v.avatarColor, fontSize: 12, fontWeight: 700 }}>{v.avatar}</div>
+                    <span style={{ fontSize: 12, color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.user}</span>
+                  </div>
+                  <span className="flex items-center gap-1 flex-shrink-0" style={{ fontSize: 12, color: '#999' }}>
+                    <HeartFilled style={{ fontSize: 13, color: '#FF4D4F' }} />
+                    {formatCount(v.likes)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// ── 益寿直播：直播列表页 ──────────────────────
+// ─────────────────────────────────────────────
+const LiveHomeScreen: React.FC<{ onBack: () => void; onOpenRoom: (room: LiveRoom) => void; showHeader?: boolean }> = ({ onBack, onOpenRoom, showHeader = true }) => {
+  const liveRooms = LIVE_ROOMS.filter(r => r.status === 'live');
+  const upcomingRooms = LIVE_ROOMS.filter(r => r.status === 'upcoming');
+  return (
+    <div className="flex flex-col flex-1" style={{ background: PAGE_BG, minHeight: 0 }}>
+      {showHeader && (
+        <div className="flex items-center gap-2 px-4 flex-shrink-0" style={{ background: 'white', height: 54, borderBottom: '1px solid #F0F0F0', position: 'relative' }}>
+          <button onClick={onBack} className="flex items-center justify-center rounded-xl border-0 bg-transparent cursor-pointer p-1 flex-shrink-0"><ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} /></button>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}><span style={{ fontSize: 17, fontWeight: 700 }}>益寿直播</span></div>
+        </div>
+      )}
+      <div className="flex-1 overflow-y-auto px-4 pb-6" style={{ minHeight: 0 }}>
+        <div className="flex items-center gap-2 mt-4 mb-3">
+          <span style={{ width: 4, height: 16, borderRadius: 2, background: PRIMARY }} />
+          <span style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>正在直播</span>
+          <span style={{ fontSize: 12, color: '#999' }}>{liveRooms.length}个</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {liveRooms.map((room) => (
+            <div key={room.id} onClick={() => onOpenRoom(room)} className="rounded-2xl overflow-hidden cursor-pointer active:scale-[0.98] transition-transform" style={{ background: 'white', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
+              <div style={{ position: 'relative', width: '100%', height: 150, overflow: 'hidden' }}>
+                <img src={`https://picsum.photos/seed/${room.coverSeed}/360/300`} alt={room.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <div style={{ position: 'absolute', top: 8, left: 8, background: 'linear-gradient(135deg, #F5222D, #FF7875)', color: 'white', padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700 }}>LIVE</div>
+                <div className="flex items-center gap-1" style={{ position: 'absolute', bottom: 8, right: 8, background: 'rgba(0,0,0,0.5)', color: 'white', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>
+                  <EyeOutlined style={{ fontSize: 11 }} />
+                  {room.viewers}
+                </div>
+              </div>
+              <div style={{ padding: '10px' }}>
+                <div className="line-clamp-2" style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A', lineHeight: 1.4, minHeight: 40 }}>{room.title}</div>
+                <div className="flex items-center gap-2 mt-2">
+                  <div className="flex items-center justify-center rounded-full text-white flex-shrink-0" style={{ width: 22, height: 22, background: room.avatarColor, fontSize: 11, fontWeight: 700 }}>{room.avatar}</div>
+                  <span style={{ fontSize: 12, color: '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{room.anchor}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 mt-6 mb-3">
+          <span style={{ width: 4, height: 16, borderRadius: 2, background: '#C0C4CC' }} />
+          <span style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>直播预告</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {upcomingRooms.map((room) => (
+            <div key={room.id} className="rounded-2xl overflow-hidden" style={{ background: 'white', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', opacity: 0.92 }}>
+              <div style={{ position: 'relative', width: '100%', height: 120, overflow: 'hidden' }}>
+                <img src={`https://picsum.photos/seed/${room.coverSeed}/360/240`} alt={room.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(0.3)' }} />
+                <div style={{ position: 'absolute', top: 8, left: 8, background: 'rgba(0,0,0,0.55)', color: 'white', padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700 }}>预告</div>
+                <div style={{ position: 'absolute', bottom: 8, right: 8, background: 'rgba(0,0,0,0.5)', color: 'white', padding: '2px 8px', borderRadius: 999, fontSize: 11 }}>{room.startTime}</div>
+              </div>
+              <div style={{ padding: '10px' }}>
+                <div className="line-clamp-2" style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A', lineHeight: 1.4, minHeight: 40 }}>{room.title}</div>
+                <div className="flex items-center gap-2 mt-2">
+                  <div className="flex items-center justify-center rounded-full text-white flex-shrink-0" style={{ width: 22, height: 22, background: room.avatarColor, fontSize: 11, fontWeight: 700 }}>{room.avatar}</div>
+                  <span style={{ fontSize: 12, color: '#666' }}>{room.anchor}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// ── 益寿直播：直播间 ──────────────────────────
+// ─────────────────────────────────────────────
+const LiveRoomScreen: React.FC<{ room: LiveRoom; onBack: () => void }> = ({ room, onBack }) => {
+  const [liked, setLiked] = useState(false);
+  const [followed, setFollowed] = useState(false);
+  const barrage = [
+    '王阿姨：讲得真好！',
+    '李大爷：收藏了慢慢看',
+    '张奶奶：主播辛苦了',
+    '陈叔叔：受教了，感谢',
+    '刘阿姨：已关注，期待更多',
+  ];
+  return (
+    <div className="flex flex-col flex-1 relative overflow-hidden" style={{ background: '#000' }}>
+      <img src={`https://picsum.photos/seed/${room.coverSeed}/390/844`} alt={room.title} className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.7) 100%)' }} />
+
+      {/* 顶部 */}
+      <button onClick={onBack} className="absolute top-3 left-3 z-20 flex items-center justify-center border-0 bg-transparent cursor-pointer p-2" style={{ color: 'white' }}>
+        <ArrowLeftOutlined style={{ fontSize: 22 }} />
+      </button>
+      <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full px-2.5 py-1" style={{ background: 'rgba(0,0,0,0.4)', color: 'white', fontSize: 12 }}>
+        <EyeOutlined style={{ fontSize: 13 }} />
+        {room.viewers}人观看
+      </div>
+
+      {/* 主播信息 */}
+      <div className="absolute left-3 z-20 flex items-center gap-2" style={{ top: 64 }}>
+        <div className="flex items-center justify-center rounded-full text-white font-bold" style={{ width: 44, height: 44, background: room.avatarColor, fontSize: 18, border: '2px solid white' }}>{room.avatar}</div>
+        <div>
+          <div style={{ color: 'white', fontSize: 16, fontWeight: 700 }}>{room.anchor}</div>
+          <div style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 2 }}>{room.category} · {room.title}</div>
+        </div>
+      </div>
+      <button onClick={() => setFollowed(f => !f)} className="absolute z-20 border-0 cursor-pointer rounded-full" style={{ top: 80, right: 16, padding: '6px 14px', fontSize: 13, fontWeight: 700, background: followed ? 'rgba(255,255,255,0.3)' : '#FF6B35', color: 'white' }}>
+        {followed ? '已关注' : '+ 关注'}
+      </button>
+
+      {/* 弹幕区 */}
+      <div className="absolute left-3 right-3 z-10 flex flex-col gap-2" style={{ bottom: 96 }}>
+        {barrage.map((b, i) => (
+          <div key={i} className="rounded-full px-3 py-1" style={{ background: 'rgba(0,0,0,0.35)', color: 'white', fontSize: 12, alignSelf: 'flex-start', marginLeft: (i * 14) % 40 }}>{b}</div>
+        ))}
+      </div>
+
+      {/* 底部操作 */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 flex items-center gap-3 px-4 pb-4 pt-2">
+        <div className="flex items-center flex-1 rounded-full px-4" style={{ background: 'rgba(255,255,255,0.2)', height: 38 }}>
+          <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>说点什么…</span>
+        </div>
+        <button onClick={() => setLiked(l => !l)} className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1">
+          <HeartFilled style={{ fontSize: 26, color: liked ? '#FF4D4F' : 'white' }} />
+        </button>
+        <button className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1">
+          <GiftOutlined style={{ fontSize: 26, color: 'white' }} />
+        </button>
+        <button className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1">
+          <ShareAltOutlined style={{ fontSize: 26, color: 'white' }} />
         </button>
       </div>
-      <div
-        onClick={() => onOpenService('活动节目')}
-        className="rounded-2xl overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
-        style={{ background: 'rgba(255,255,255,0.85)', boxShadow: '0 2px 12px rgba(236,72,153,0.08)' }}
-      >
-        {LOCAL_ACTIVITIES[0] && (
-          <>
-            <div style={{ position: 'relative', width: '100%', height: 168, overflow: 'hidden' }}>
-              <img
-                src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=750&q=80"
-                alt={LOCAL_ACTIVITIES[0].title}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// ── 开始直播（开播前设置）───────────────────────
+// ─────────────────────────────────────────────
+const LiveStartScreen: React.FC<{ onBack: () => void; onStart?: () => void }> = ({ onBack, onStart }) => {
+  const anchorName = '张大爷';
+  const [title, setTitle] = useState(`${anchorName} 的直播`);
+  const [frontCamera, setFrontCamera] = useState(true);
+  const [beauty, setBeauty] = useState(true);
+  const [hasEffect, setHasEffect] = useState(false);
+  const [clarity, setClarity] = useState('高清');
+
+  const TOOLS = [
+    { key: 'flip', label: '翻转', icon: <SwapOutlined />, active: !frontCamera, onClick: () => setFrontCamera(v => !v) },
+    { key: 'beauty', label: '美化', icon: <SmileOutlined />, active: beauty, onClick: () => setBeauty(v => !v) },
+    { key: 'effect', label: '特效', icon: <SmileFilled />, active: hasEffect, onClick: () => setHasEffect(v => !v) },
+    { key: 'clarity', label: '清晰度', icon: <span style={{ fontWeight: 800, fontSize: 15, letterSpacing: 0.5 }}>HD</span>, active: clarity === '高清', onClick: () => setClarity(c => (c === '高清' ? '标清' : '高清')) },
+  ];
+
+  return (
+    <div className="flex flex-col flex-1 relative overflow-hidden" style={{ background: '#1C1C1E' }}>
+      {/* 摄像头预览背景（模拟天花/暗场景） */}
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 35%, #6E7076 0%, #4A4C52 45%, #2A2B2F 100%)' }}>
+        {/* 模拟拼接板材线条 */}
+        <div className="absolute inset-x-0" style={{ top: '28%', height: 2, background: 'rgba(0,0,0,0.45)' }} />
+        <div className="absolute inset-x-0" style={{ top: '62%', height: 2, background: 'rgba(0,0,0,0.35)' }} />
+        <div className="absolute" style={{ left: '38%', top: 0, bottom: 0, width: 2, background: 'rgba(0,0,0,0.4)' }} />
+      </div>
+      {/* 顶部 & 底部暗层，增强文字可读性 */}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.62) 100%)' }} />
+
+      {/* 顶部栏 */}
+      <div className="relative z-20 flex items-center px-3 flex-shrink-0" style={{ height: 54 }}>
+        <button onClick={onBack} className="flex items-center justify-center rounded-full border-0 bg-transparent cursor-pointer" style={{ width: 36, height: 36, color: 'white' }}>
+          <CloseOutlined style={{ fontSize: 20 }} />
+        </button>
+        <div style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', pointerEvents: 'none' }}>
+          <span style={{ fontSize: 17, fontWeight: 600, color: 'white' }}>开始直播</span>
+        </div>
+      </div>
+
+      {/* 底部设置区 */}
+      <div className="relative z-20 mt-auto px-5" style={{ paddingBottom: 22 }}>
+        {/* 主播信息 + 直播封面 */}
+        <div className="flex items-end gap-3 mb-4">
+          {/* 左侧封面缩略图 */}
+          <div className="relative flex-shrink-0 rounded-xl overflow-hidden" style={{ width: 76, height: 76, background: '#3A3B40' }}>
+            <img src="https://picsum.photos/seed/live_cover_setup/160/160" alt="直播封面" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div className="absolute flex items-center justify-center rounded-full" style={{ right: 5, bottom: 5, width: 22, height: 22, background: 'rgba(0,0,0,0.55)' }}>
+              <EditOutlined style={{ fontSize: 12, color: 'white' }} />
+            </div>
+          </div>
+          {/* 右侧名称 + 标题 */}
+          <div className="flex-1" style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 17, fontWeight: 700, color: 'white', marginBottom: 8 }}>{anchorName}</div>
+            <div className="flex items-center gap-2 rounded-full" style={{ height: 38, padding: '0 14px', background: 'rgba(255,255,255,0.12)' }}>
+              <VideoCameraOutlined style={{ fontSize: 16, color: 'white', flexShrink: 0 }} />
+              <input
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                maxLength={30}
+                className="flex-1 border-0 outline-none bg-transparent"
+                style={{ fontSize: 14, color: 'white', minWidth: 0 }}
+                placeholder="给直播起个标题"
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 12, left: 12,
-                  background: 'linear-gradient(135deg, #EC4899 0%, #F472B6 100%)',
-                  color: 'white',
-                  padding: '5px 12px',
-                  borderRadius: 999,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  boxShadow: '0 2px 8px rgba(236,72,153,0.35)',
-                }}
-              >
-                {LOCAL_ACTIVITIES[0].category}
-              </div>
+              <EditOutlined style={{ fontSize: 14, color: 'rgba(255,255,255,0.85)', flexShrink: 0 }} />
             </div>
-            <div className="p-3">
-              <div style={{ fontSize: 12, color: '#999', marginBottom: 8 }}>
-                {LOCAL_ACTIVITIES[0].organizer}
-              </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#1A1A1A', marginBottom: 10, lineHeight: 1.4 }}>
-                {LOCAL_ACTIVITIES[0].title}
-              </div>
-              <div className="flex items-center gap-3" style={{ fontSize: 13, color: '#666' }}>
-                <span className="flex items-center gap-1">
-                  <CalendarOutlined style={{ fontSize: 12 }} />
-                  {LOCAL_ACTIVITIES[0].date}
-                </span>
-                <span className="flex items-center gap-1">
-                  <EnvironmentOutlined style={{ fontSize: 12 }} />
-                  {LOCAL_ACTIVITIES[0].location}
-                </span>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          </div>
+        </div>
 
-    <div className="mx-4">
-      <div className="flex items-center justify-between mb-3">
-        <span style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>便民服务</span>
-      </div>
-      <div className="rounded-2xl p-3" style={{ background: 'rgba(255,255,255,0.6)' }}>
-        <div className="grid grid-cols-3 gap-3">
-          {SERVICES.map((s) => (
-            <ServiceImageTile key={s.label} label={s.label} image={s.image}
-              onClick={() => onOpenService(s.label)} />
+        {/* 工具条 */}
+        <div className="flex items-center justify-between px-2 mb-6">
+          {TOOLS.map(t => (
+            <button key={t.key} onClick={t.onClick}
+              className="flex flex-col items-center gap-2 border-0 bg-transparent cursor-pointer active:scale-95 transition-transform">
+              <span style={{ fontSize: 24, color: t.active ? '#FF4D4F' : 'white', lineHeight: 1 }}>{t.icon}</span>
+              <span style={{ fontSize: 12, color: t.active ? '#FF4D4F' : 'rgba(255,255,255,0.9)' }}>{t.label}</span>
+            </button>
           ))}
         </div>
+
+        {/* 开始视频直播 */}
+        <button onClick={onStart}
+          className="w-full border-0 cursor-pointer active:scale-[0.98] transition-transform"
+          style={{ height: 52, borderRadius: 26, background: 'linear-gradient(90deg, #FF4D4F 0%, #F5222D 100%)', boxShadow: '0 6px 18px rgba(245,34,45,0.4)', fontSize: 18, fontWeight: 700, color: 'white' }}>
+          开始视频直播
+        </button>
       </div>
     </div>
-
-    <div className="mx-4">
-      <div className="flex items-center justify-between mb-3">
-        <span style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>心康体健</span>
-      </div>
-      <div className="rounded-2xl p-3" style={{ background: 'rgba(255,255,255,0.6)' }}>
-        <div className="grid grid-cols-3 gap-3">
-          {HEALTH_TOOLS.map((s) => (
-            <ServiceImageTile key={s.label} label={s.label} image={s.image} onClick={() => onOpenHealth(s.label)} />
-          ))}
-        </div>
-      </div>
-    </div>
-
-  </div>
-);
+  );
+};
 
 // ─────────────────────────────────────────────
 // ── FOLLOW: POST DETAIL SCREEN ────────────────
@@ -4257,95 +4431,6 @@ const VideoCommentSheet: React.FC<{ onClose: () => void; onOpenComment?: () => v
 };
 
 // ─────────────────────────────────────────────
-// ── CREATE POST SELECT SCREEN ─────────────────
-// ─────────────────────────────────────────────
-const CreatePostSelectScreen: React.FC<{
-  onBack: () => void;
-  onSelectImage: () => void;
-  onSelectVideo: () => void;
-}> = ({ onBack, onSelectImage, onSelectVideo }) => (
-  <div className="flex flex-col flex-1" style={{ background: 'linear-gradient(180deg, #FFF7ED 0%, #FFF1F5 50%, #F0F4FF 100%)', position: 'relative', overflow: 'hidden' }}>
-    {/* 背景装饰圆 */}
-    <div style={{ position: 'absolute', top: -60, right: -60, width: 200, height: 200, borderRadius: '50%', background: 'rgba(255,107,53,0.08)', pointerEvents: 'none' }} />
-    <div style={{ position: 'absolute', top: 80, left: -40, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,180,0,0.07)', pointerEvents: 'none' }} />
-    <div style={{ position: 'absolute', bottom: 120, right: -30, width: 160, height: 160, borderRadius: '50%', background: 'rgba(22,119,255,0.06)', pointerEvents: 'none' }} />
-
-    {/* Header */}
-    <div className="flex items-center gap-3 px-4 py-3 flex-shrink-0" style={{ background: 'transparent' }}>
-      <button onClick={onBack} className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1">
-        <ArrowLeftOutlined style={{ fontSize: 22, color: '#1A1A1A' }} />
-      </button>
-    </div>
-
-    {/* 顶部宣传区 */}
-    <div className="flex flex-col items-center px-6 pt-2 pb-6" style={{ flex: 1, justifyContent: 'flex-start' }}>
-      {/* 主标语 */}
-      <div style={{ fontSize: 28, fontWeight: 800, color: '#1A1A1A', textAlign: 'center', lineHeight: 1.35, marginBottom: 10 }}>
-        记录美好生活<br />
-        <span style={{ color: '#FF6B35' }}>分享给家人朋友</span>
-      </div>
-      <div style={{ fontSize: 15, color: '#888', textAlign: 'center', lineHeight: 1.7, marginBottom: 6 }}>
-        每一张照片、每一段视频<br />都是珍贵的回忆
-      </div>
-      {/* 小装饰标签 */}
-      <div className="flex gap-2 mt-2 mb-2">
-        {['📸 记录日常', '🌸 分享心情', '🎬 留住精彩'].map(tag => (
-          <span key={tag} style={{ fontSize: 12, color: '#FF6B35', background: 'rgba(255,107,53,0.1)', borderRadius: 20, padding: '3px 10px', fontWeight: 600 }}>{tag}</span>
-        ))}
-      </div>
-    </div>
-
-    {/* 横排卡片区 */}
-    <div className="flex gap-4 px-5 pb-10" style={{ flexShrink: 0 }}>
-      {/* 发视频卡片 */}
-      <button onClick={onSelectVideo}
-        className="flex flex-col items-center border-0 cursor-pointer"
-        style={{ flex: 1, borderRadius: 24, padding: '28px 12px 22px', background: 'linear-gradient(160deg, #1677FF 0%, #5BA4FF 100%)', boxShadow: '0 8px 28px rgba(22,119,255,0.35)', position: 'relative', overflow: 'hidden' }}>
-        {/* 卡片内装饰 */}
-        <div style={{ position: 'absolute', top: -18, right: -18, width: 80, height: 80, borderRadius: '50%', background: 'rgba(255,255,255,0.12)' }} />
-        <div style={{ position: 'absolute', bottom: -10, left: -10, width: 60, height: 60, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
-        {/* 图标圆 */}
-        <div className="flex items-center justify-center" style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(255,255,255,0.25)', marginBottom: 14 }}>
-          <VideoCameraOutlined style={{ fontSize: 34, color: 'white' }} />
-        </div>
-        <div style={{ fontSize: 20, fontWeight: 800, color: 'white', marginBottom: 6 }}>发视频</div>
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)', textAlign: 'center', lineHeight: 1.6 }}>
-          录制视频<br />留住精彩
-        </div>
-        <div style={{ marginTop: 14, background: 'rgba(255,255,255,0.25)', borderRadius: 20, padding: '5px 18px', fontSize: 13, color: 'white', fontWeight: 700 }}>
-          立即发布 →
-        </div>
-      </button>
-
-      {/* 发图文卡片 */}
-      <button onClick={onSelectImage}
-        className="flex flex-col items-center border-0 cursor-pointer"
-        style={{ flex: 1, borderRadius: 24, padding: '28px 12px 22px', background: 'linear-gradient(160deg, #FF6B35 0%, #FFAA5A 100%)', boxShadow: '0 8px 28px rgba(255,107,53,0.35)', position: 'relative', overflow: 'hidden' }}>
-        {/* 卡片内装饰 */}
-        <div style={{ position: 'absolute', top: -18, right: -18, width: 80, height: 80, borderRadius: '50%', background: 'rgba(255,255,255,0.12)' }} />
-        <div style={{ position: 'absolute', bottom: -10, left: -10, width: 60, height: 60, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
-        {/* 图标圆 */}
-        <div className="flex items-center justify-center" style={{ width: 68, height: 68, borderRadius: '50%', background: 'rgba(255,255,255,0.25)', marginBottom: 14 }}>
-          <PictureOutlined style={{ fontSize: 34, color: 'white' }} />
-        </div>
-        <div style={{ fontSize: 20, fontWeight: 800, color: 'white', marginBottom: 6 }}>发图文</div>
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)', textAlign: 'center', lineHeight: 1.6 }}>
-          上传照片<br />配上文字
-        </div>
-        <div style={{ marginTop: 14, background: 'rgba(255,255,255,0.25)', borderRadius: 20, padding: '5px 18px', fontSize: 13, color: 'white', fontWeight: 700 }}>
-          立即发布 →
-        </div>
-      </button>
-    </div>
-
-    {/* 底部提示 */}
-    <div className="flex items-center justify-center pb-6" style={{ flexShrink: 0 }}>
-      <span style={{ fontSize: 13, color: '#BBB' }}>选择一种方式，开始分享吧 🌟</span>
-    </div>
-  </div>
-);
-
-// ─────────────────────────────────────────────
 // ── CREATE IMAGE POST SCREEN ──────────────────
 // ─────────────────────────────────────────────
 const CreateImagePostScreen: React.FC<{ onBack: () => void; onPublish: () => void }> = ({ onBack, onPublish }) => {
@@ -4763,7 +4848,7 @@ const UserProfileScreen: React.FC<{
 }> = ({ userId, onBack, onOpenPost, onOpenVideo, onOpenChat }) => {
   const profile = USER_PROFILES[userId];
   const allPosts = getUserPosts(userId);
-  const [tab, setTab] = useState<'image' | 'video'>('image');
+  const [tab, setTab] = useState<'image' | 'video'>('video');
   const [isFollowed, setIsFollowed] = useState(profile?.isFollowed ?? false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showAddFriend, setShowAddFriend] = useState(false);
@@ -4940,8 +5025,8 @@ const UserProfileScreen: React.FC<{
         <div className="flex sticky top-0 z-10"
           style={{ background: 'white', borderBottom: '1px solid #ECECEC' }}>
           {[
-            { id: 'image' as const, label: '图文', count: imagePosts.length },
             { id: 'video' as const, label: '视频', count: videoPosts.length },
+            { id: 'image' as const, label: '图文', count: imagePosts.length },
           ].map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className="flex-1 flex items-center justify-center gap-1.5 py-3.5 border-0 bg-transparent cursor-pointer"
@@ -5622,9 +5707,9 @@ const BayuTab: React.FC<{
   onOpenCircle: (circle: CircleInfo) => void;
   onOpenUserProfile: (userId: number) => void;
   onCreatePost: () => void;
-  onCreateCommunityVideo: (categoryName?: string) => void;
   onDiscoverCircles: () => void;
   onNavigate: (screen: AppScreen) => void;
+  onOpenLiveRoom: (room: LiveRoom) => void;
   followedCircles: string[];
   onFollow: (name: string) => void;
   onUnfollow: (name: string) => void;
@@ -5633,10 +5718,8 @@ const BayuTab: React.FC<{
   onShare: () => void;
   userPoints: number;
   onSetUserPoints: (fn: number | ((prev: number) => number)) => void;
-  setActiveCommunityCategoryId: (id: string) => void;
-}> = ({ onOpenPost, onOpenVideo, onOpenComment, onOpenCircle, onOpenUserProfile, onCreatePost, onCreateCommunityVideo, onDiscoverCircles, onNavigate, followedCircles, onFollow, onUnfollow, yishouSubTab, setYishouSubTab, onShare, userPoints, onSetUserPoints, setActiveCommunityCategoryId }) => {
+}> = ({ onOpenPost, onOpenVideo, onOpenComment, onOpenCircle, onOpenUserProfile, onCreatePost, onDiscoverCircles, onNavigate, onOpenLiveRoom, followedCircles, onFollow, onUnfollow, yishouSubTab, setYishouSubTab, onShare, userPoints, onSetUserPoints }) => {
   const [sub, setSub] = [yishouSubTab, setYishouSubTab];
-  const [rankSubTab, setRankSubTab] = useState<RankSubTab>('news');
   const [showCreateChatRoom, setShowCreateChatRoom] = useState(false);
   const [newRoomName, setNewRoomName] = useState('');
   const [newRoomDesc, setNewRoomDesc] = useState('');
@@ -5781,23 +5864,23 @@ const BayuTab: React.FC<{
   return (
     <div className="flex flex-col" style={{ background: (sub === 'follow' || sub === 'plaza') ? '#000' : 'white', position: 'relative', height: '100%' }}>
       {/* Sub tab nav — 无边框，底部短线条指示器，右侧搜索图标 */}
-      <div className="flex items-end justify-between px-2 flex-shrink-0" style={{ borderBottom: '1px solid transparent', position: 'relative', zIndex: 35, background: 'transparent' }}>
-        <div className="flex items-end">
+      <div data-annotation-id="bayu-top-menu" className="flex items-end px-2 flex-shrink-0" style={{ borderBottom: '1px solid transparent', position: 'relative', zIndex: 35, background: 'transparent' }}>
+        <div className="flex items-end flex-1">
           {BAYU_SUBS.map((s) => (
-            <div key={s.id} onClick={() => setSub(s.id)} className="relative cursor-pointer px-3.5 py-3.5 flex-shrink-0"
+            <div key={s.id} onClick={() => setSub(s.id)} className="relative cursor-pointer py-3.5 flex-1 text-center"
               style={{ fontSize: 17, fontWeight: sub === s.id ? 600 : 400, color: sub === s.id ? '#FF6B35' : (sub === 'follow' || sub === 'plaza' ? 'white' : '#888888'), transition: 'color 0.2s' }}>
               {s.label}
               {sub === s.id && (
                 <div style={{
                   position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)',
-                  width: '70%', height: 3, borderRadius: '2px 2px 0 0',
+                  width: 24, height: 3, borderRadius: '2px 2px 0 0',
                   background: '#FF6B35'
                 }} />
               )}
             </div>
           ))}
         </div>
-        <button className="self-center border-0 bg-transparent cursor-pointer p-1" onClick={() => onNavigate('bayu-search')}>
+        <button className="self-center border-0 bg-transparent cursor-pointer p-1 flex-shrink-0" onClick={() => onNavigate('bayu-search')}>
           <SearchOutlined style={{ fontSize: 22, color: sub === 'follow' || sub === 'plaza' ? 'white' : '#1A1A1A' }} />
         </button>
       </div>
@@ -6197,224 +6280,16 @@ const BayuTab: React.FC<{
         </div>
       )}
 
-      {/* ── Hot tab — ranking sub-tabs ── */}
-      {sub === 'hot' && (
-        <div className="flex flex-col" style={{ height: '100%' }}>
-          {/* 排名子 Tab 栏 — 标签形式 */}
-          <div className="flex items-center gap-2 px-3 py-3 flex-shrink-0 overflow-x-auto" style={{ background: '#F5F4F0' }}>
-            {([
-              { id: 'news' as RankSubTab, label: '巴渝头条' },
-              { id: 'labor' as RankSubTab, label: '巴渝劳模' },
-              { id: 'star' as RankSubTab, label: '巴渝名人' },
-              { id: 'active' as RankSubTab, label: '巴渝豁棒' },
-            ]).map((s) => (
-              <button key={s.id} onClick={() => setRankSubTab(s.id)}
-                className="flex-shrink-0 rounded-full cursor-pointer border-0 transition-all"
-                style={{
-                  padding: '7px 18px',
-                  fontSize: 14,
-                  fontWeight: rankSubTab === s.id ? 600 : 400,
-                  background: rankSubTab === s.id ? '#FF6B35' : 'white',
-                  color: rankSubTab === s.id ? 'white' : '#666666',
-                  border: rankSubTab === s.id ? 'none' : '1px solid #DDDDDD',
-                  boxShadow: rankSubTab === s.id ? '0 2px 8px rgba(255,107,53,0.25)' : '0 1px 3px rgba(0,0,0,0.06)',
-                  whiteSpace: 'nowrap',
-                }}>
-                {s.label}
-              </button>
-            ))}
-          </div>
 
-          {/* ── 巴渝头条（今日头条新闻列表样式）── */}
-          {rankSubTab === 'news' && (
-            <div className="flex-1 overflow-y-auto pb-4" style={{ background: '#FFFFFF' }}>
-              {BAYUTOU_NEWS.map((news) => {
-                const fullText = news.title + '。' + news.summary;
-                const lineHeight = 26; // 17 * 1.55 ≈ 26px
-                const maxH = lineHeight * 3;
-                const openDetail = () => onOpenPost({
-                  id: news.id,
-                  userId: 0,
-                  user: news.source,
-                  avatar: news.source[0],
-                  avatarColor: '#FA8C16',
-                  type: 'image',
-                  coverSeed: news.cover,
-                  coverHeight: 88,
-                  title: news.title,
-                  likes: news.likes,
-                });
-                return (
-                  <div key={news.id}
-                    className="px-4 py-4 cursor-pointer active:bg-gray-50 transition-colors"
-                    style={{ background: '#FFFFFF', borderBottom: '1px solid #F2F2F2' }}
-                    onClick={openDetail}>
-                    {/* 文字内容：标题+摘要，最多三行，超出省略号后紧跟「全文」；点击全文进入详情 */}
-                    <div
-                      style={{
-                        position: 'relative',
-                        fontSize: 17,
-                        fontWeight: 400,
-                        color: '#1A1A1A',
-                        lineHeight: 1.55,
-                        letterSpacing: 0.2,
-                        maxHeight: maxH,
-                        overflow: 'hidden',
-                      }}>
-                      {/* 文本内容 */}
-                      <span style={{ wordBreak: 'break-all' }}>{fullText}</span>
-                      {/* 全文按钮：点击进入详情页（不再展开） */}
-                      <span
-                        onClick={(e) => { e.stopPropagation(); openDetail(); }}
-                        style={{
-                          position: 'absolute',
-                          right: 0,
-                          bottom: 0,
-                          paddingLeft: 24,
-                          background: 'linear-gradient(to right, transparent, white 40%, white)',
-                          color: '#FF6B35',
-                          fontWeight: 500,
-                          fontSize: 15,
-                          lineHeight: 1.55,
-                          whiteSpace: 'nowrap',
-                          userSelect: 'none',
-                          cursor: 'pointer',
-                        }}>
-                        ...全文
-                      </span>
-                    </div>
-                    {/* 下方缩略图（picsum seed 生成） */}
-                    <div className="mt-3" onClick={openDetail}>
-                      <img
-                        src={`https://picsum.photos/seed/${news.cover}/600/360`}
-                        alt=""
-                        className="w-full block"
-                        style={{ width: '100%', height: 168, objectFit: 'cover', borderRadius: 6, background: '#F5F5F5' }}
-                      />
-                    </div>
-                    {/* 底部 meta：来源 + 时间 + 评论 + 点赞 */}
-                    <div className="flex items-center justify-between mt-3" onClick={openDetail}>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded px-1.5 py-0.5 text-white font-medium" style={{ fontSize: 10, background: '#FA8C16' }}>{news.source}</span>
-                        <span style={{ fontSize: 11, color: '#BBBBBB' }}>{news.publishTime}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="flex items-center gap-0.5" style={{ fontSize: 12, color: '#999' }}>
-                          <CommentOutlined style={{ fontSize: 13, color: '#999' }} />
-                          <span>{Math.floor(news.likes / 8 + 7)}</span>
-                        </span>
-                        <span className="flex items-center gap-0.5" style={{ fontSize: 12, color: '#999' }}>
-                          <LikeOutlined style={{ fontSize: 13, color: '#FF6B35' }} />
-                          <span>{news.likes.toLocaleString()}</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
-          {/* ── 巴渝劳模 ── */}
-          {rankSubTab === 'labor' && (
-            <div className="flex-1 overflow-y-auto p-3 pb-4" style={{ background: '#F5F4F0' }}>
-              {BAYUTOU_LABOR.map((user, idx) => (
-                <button key={user.id}
-                  onClick={() => onOpenUserProfile(user.id)}
-                  className="w-full flex items-center gap-3 p-3 mb-2.5 rounded-2xl border-0 cursor-pointer text-left active:scale-[0.98] transition-transform"
-                  style={{ background: 'white', boxShadow: '0 1px 5px rgba(0,0,0,0.06)' }}>
-                  <div className="flex items-center justify-center rounded-lg font-black text-white flex-shrink-0"
-                    style={{ width: 28, height: 28, fontSize: 13,
-                      background: idx === 0 ? '#FF4D4F' : idx === 1 ? '#FA8C16' : idx === 2 ? '#FAAD14' : 'rgba(0,0,0,0.42)' }}>
-                    {idx + 1}
-                  </div>
-                  <div className="flex items-center justify-center rounded-full text-white font-bold flex-shrink-0 cursor-pointer"
-                    style={{ width: 48, height: 48, background: user.avatarColor, fontSize: 18 }}>{user.avatar}</div>
-                  <div className="flex-1" style={{ minWidth: 0 }}>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#1A1A1A' }}>{user.name}</span>
-                      <span style={{ fontSize: 11, color: '#AAA' }}>{user.ip}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span style={{ fontSize: 12 }}>作品 <strong style={{ color: PRIMARY }}>{user.primary.toLocaleString()}</strong></span>
-                      <span style={{ fontSize: 12 }}>粉丝 <strong style={{ color: '#1677FF' }}>{user.secondary.toLocaleString()}</strong></span>
-                      <span style={{ fontSize: 12 }}>获赞 <strong style={{ color: '#EB2F96' }}>{user.tertiary.toLocaleString()}</strong></span>
-                    </div>
-                  </div>
-                  <div className="rounded-full px-3 py-1.5 text-white font-medium flex-shrink-0"
-                    style={{ fontSize: 12, background: PRIMARY }}>关注</div>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {rankSubTab === 'star' && (
-            <div className="flex-1 overflow-y-auto p-3 pb-4" style={{ background: '#F5F4F0' }}>
-              {BAYUTOU_CELEBRITY.map((user, idx) => (
-                <button key={user.id}
-                  onClick={() => onOpenUserProfile(user.id)}
-                  className="w-full flex items-center gap-3 p-3 mb-2.5 rounded-2xl border-0 cursor-pointer text-left active:scale-[0.98] transition-transform"
-                  style={{ background: 'white', boxShadow: '0 1px 5px rgba(0,0,0,0.06)' }}>
-                  <div className="flex items-center justify-center rounded-lg font-black text-white flex-shrink-0"
-                    style={{ width: 28, height: 28, fontSize: 13,
-                      background: idx === 0 ? '#FF4D4F' : idx === 1 ? '#FA8C16' : idx === 2 ? '#FAAD14' : 'rgba(0,0,0,0.42)' }}>
-                    {idx + 1}
-                  </div>
-                  <div className="flex items-center justify-center rounded-full text-white font-bold flex-shrink-0 cursor-pointer"
-                    style={{ width: 48, height: 48, background: user.avatarColor, fontSize: 18 }}>{user.avatar}</div>
-                  <div className="flex-1" style={{ minWidth: 0 }}>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#1A1A1A' }}>{user.name}</span>
-                      <span style={{ fontSize: 11, color: '#AAA' }}>{user.ip}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span style={{ fontSize: 12 }}>作品 <strong style={{ color: PRIMARY }}>{user.primary.toLocaleString()}</strong></span>
-                      <span style={{ fontSize: 12 }}>粉丝 <strong style={{ color: '#1677FF' }}>{user.secondary.toLocaleString()}</strong></span>
-                      <span style={{ fontSize: 12 }}>获赞 <strong style={{ color: '#EB2F96' }}>{user.tertiary.toLocaleString()}</strong></span>
-                    </div>
-                  </div>
-                  <div className="rounded-full px-3 py-1.5 text-white font-medium flex-shrink-0"
-                    style={{ fontSize: 12, background: PRIMARY }}>关注</div>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {rankSubTab === 'active' && (
-            <div className="flex-1 overflow-y-auto p-3 pb-4" style={{ background: '#F5F4F0' }}>
-              {BAYUTOU_ACTIVE.map((user, idx) => (
-                <button key={user.id}
-                  onClick={() => onOpenUserProfile(user.id)}
-                  className="w-full flex items-center gap-3 p-3 mb-2.5 rounded-2xl border-0 cursor-pointer text-left active:scale-[0.98] transition-transform"
-                  style={{ background: 'white', boxShadow: '0 1px 5px rgba(0,0,0,0.06)' }}>
-                  <div className="flex items-center justify-center rounded-lg font-black text-white flex-shrink-0"
-                    style={{ width: 28, height: 28, fontSize: 13,
-                      background: idx === 0 ? '#FF4D4F' : idx === 1 ? '#FA8C16' : idx === 2 ? '#FAAD14' : 'rgba(0,0,0,0.42)' }}>
-                    {idx + 1}
-                  </div>
-                  <div className="flex items-center justify-center rounded-full text-white font-bold flex-shrink-0 cursor-pointer"
-                    style={{ width: 48, height: 48, background: user.avatarColor, fontSize: 18 }}>{user.avatar}</div>
-                  <div className="flex-1" style={{ minWidth: 0 }}>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span style={{ fontSize: 15, fontWeight: 600, color: '#1A1A1A' }}>{user.name}</span>
-                      <span style={{ fontSize: 11, color: '#AAA' }}>{user.ip}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span style={{ fontSize: 12 }}>作品 <strong style={{ color: PRIMARY }}>{user.primary.toLocaleString()}</strong></span>
-                      <span style={{ fontSize: 12 }}>粉丝 <strong style={{ color: '#1677FF' }}>{user.secondary.toLocaleString()}</strong></span>
-                      <span style={{ fontSize: 12 }}>获赞 <strong style={{ color: '#EB2F96' }}>{user.tertiary.toLocaleString()}</strong></span>
-                    </div>
-                  </div>
-                  <div className="rounded-full px-3 py-1.5 text-white font-medium flex-shrink-0"
-                    style={{ fontSize: 12, background: PRIMARY }}>关注</div>
-                </button>
-              ))}
-            </div>
-          )}
+      {/* ── Live tab — 直播（与益寿「看直播」一致，保持顶部子导航）── */}
+      {sub === 'live' && (
+        <div className="flex-1 overflow-hidden flex flex-col" style={{ background: PAGE_BG, minHeight: 0 }}>
+          <LiveHomeScreen showHeader={false} onBack={() => setSub('plaza')} onOpenRoom={onOpenLiveRoom} />
         </div>
       )}
 
-      {/* ── Chat Rooms tab（霍圈子→在线聊天室）── */}
+      {/* ── Chat Rooms tab（圈子→在线聊天室）── */}
       {sub === 'circles' && (
         <div className="flex flex-col" style={{ background: PAGE_BG, flex: 1, position: 'relative', overflow: 'hidden' }}>
           {/* 搜索栏 + 新增按钮 */}
@@ -6677,74 +6552,6 @@ const BayuTab: React.FC<{
         </div>
       )}
 
-      {/* ── Community tab（每个分类一行 + 横排 3 个视频缩略图） ── */}
-      {sub === 'community' && (
-        <div className="flex flex-col" style={{ background: PAGE_BG, flex: 1, overflow: 'hidden' }}>
-          {/* 顶部搜索框 */}
-          <div className="flex items-center px-4 py-3 flex-shrink-0">
-            <div className="flex-1 flex items-center gap-2 rounded-full px-4" style={{ height: 38, background: 'white', border: '1px solid #E8E8E8' }}>
-              <SearchOutlined style={{ color: '#bbb', fontSize: 16 }} />
-              <input placeholder="搜索社区分类或视频" className="flex-1 border-0 outline-none bg-transparent" style={{ fontSize: 14 }} />
-            </div>
-          </div>
-          {/* 列表：每个分类一个白色卡片 */}
-          <div className="flex-1 overflow-y-auto pb-4">
-            {COMMUNITY_CATEGORIES.map(cat => {
-              const items = COMMUNITY_CONTENTS.filter(c => c.categoryId === cat.id).slice(0, 2);
-              return (
-                <div key={cat.id}
-                  className="mx-3 mb-3 rounded-2xl bg-white overflow-hidden"
-                  style={{ boxShadow: '0 1px 6px rgba(0,0,0,0.05)' }}>
-                  {/* 分类标题行：分类名 + 更多 + 去发布 */}
-                  <div className="flex items-center justify-between px-3 pt-3">
-                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                      <span style={{ fontSize: 15, fontWeight: 700, color: '#1A1A1A' }}>{cat.name}</span>
-                      <span
-                        onClick={() => { setActiveCommunityCategoryId(cat.id); onNavigate('community-detail'); }}
-                        className="flex items-center gap-0.5 cursor-pointer flex-shrink-0"
-                        style={{ fontSize: 12, color: '#999' }}>
-                        更多 <RightOutlined style={{ fontSize: 10 }} />
-                      </span>
-                    </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); onCreateCommunityVideo(cat.name); }}
-                      className="rounded-full border-0 cursor-pointer text-white font-medium flex-shrink-0"
-                      style={{ height: 28, padding: '0 12px', background: PRIMARY, fontSize: 12 }}>
-                      去发布
-                    </button>
-                  </div>
-                  {/* 横排 2 个视频缩略图 */}
-                  <div className="flex gap-2.5 p-3">
-                    {items.length > 0 ? items.map(item => (
-                      <div key={item.id} className="relative flex-1 rounded-lg overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
-                        style={{ aspectRatio: '3 / 4', background: '#F5F5F5', minWidth: 0 }}>
-                        <img src={item.cover} alt={item.title} className="w-full h-full block" style={{ objectFit: 'cover' }} />
-                        {/* 视频播放图标：右上侧 */}
-                        <div className="absolute right-1.5 top-1.5 pointer-events-none">
-                          <PlayCircleFilled style={{ fontSize: 24, color: 'rgba(255,255,255,0.9)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))' }} />
-                        </div>
-                        {/* 标题覆盖层：底部，最多三行 */}
-                        <div className="absolute left-0 right-0 bottom-0 px-2 py-2"
-                          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 60%, transparent 100%)' }}>
-                          <div className="line-clamp-3 text-white" style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>{item.title}</div>
-                        </div>
-                      </div>
-                    )) : (
-                      // 缺图占位
-                      [0, 1].map(i => (
-                        <div key={i} className="flex-1 rounded-lg flex items-center justify-center"
-                          style={{ aspectRatio: '3 / 4', background: '#F5F5F5', minWidth: 0, color: '#CCC', fontSize: 20 }}>
-                          {cat.icon}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* 积分规则弹窗 */}
       {showPointRules && (
@@ -8490,8 +8297,8 @@ interface PointsRecord {
 const POINTS_RECORDS: PointsRecord[] = [
   { id: 1, goodsId: 1, goodsName: '304不锈钢保温杯', image: 'https://picsum.photos/seed/保温杯/200/200', time: '2026-04-25 14:32', status: '待付款' },
   { id: 2, goodsId: 2, goodsName: '电子体温计（耳温枪）', image: 'https://picsum.photos/seed/耳温枪/200/200', time: '2026-04-18 09:15', status: '待收货', logistics: '顺丰速运 SF1234567890' },
-  { id: 3, goodsId: 3, goodsName: '社区助餐服务8折券', image: 'https://picsum.photos/seed/助餐券/200/200', time: '2026-04-10 16:44', status: '已完成' },
-  { id: 4, goodsId: 4, goodsName: '广场舞U盘（100首经典曲目）', image: 'https://picsum.photos/seed/广场舞U盘/200/200', time: '2026-03-28 11:20', status: '已完成' },
+  { id: 3, goodsId: 3, goodsName: '社区助餐服务8折券', image: 'https://picsum.photos/seed/助餐券/200/200', time: '2026-04-10 16:44', status: '已完成', logistics: '顺丰速运 SF1234567890' },
+  { id: 4, goodsId: 4, goodsName: '广场舞U盘（100首经典曲目）', image: 'https://picsum.photos/seed/广场舞U盘/200/200', time: '2026-03-28 11:20', status: '已完成', logistics: '顺丰速运 SF1234567890' },
   { id: 5, goodsId: 5, goodsName: '放大镜带灯老花镜', image: 'https://picsum.photos/seed/老花镜/200/200', time: '2026-03-15 15:08', status: '已取消' },
 ];
 
@@ -8833,12 +8640,21 @@ const PointsDetailScreen: React.FC<{ goods: PointsGoods; onBack: () => void; use
 // ─────────────────────────────────────────────
 // Points Records Screen
 // ─────────────────────────────────────────────
-const PointsRecordsScreen: React.FC<{ onBack: () => void; onViewDetail: (record: PointsRecord) => void }> = ({ onBack, onViewDetail }) => {
+const PointsRecordsScreen: React.FC<{ records: PointsRecord[]; onBack: () => void; onViewDetail: (record: PointsRecord) => void }> = ({ records, onBack, onViewDetail }) => {
   const RED = '#E8302A';
   const [activeTab, setActiveTab] = useState('全部');
   const STATUS_TABS = ['全部', '待付款', '待收货', '已完成', '已取消'];
 
-  const filteredRecords = activeTab === '全部' ? POINTS_RECORDS : POINTS_RECORDS.filter(r => r.status === activeTab);
+  const filteredRecords = activeTab === '全部' ? records : records.filter(r => r.status === activeTab);
+
+  // 按订单状态生成物流摘要：待付款=未发货、待收货=运输中、已完成=已签收、已取消=已终止
+  const getLogisticsSummary = (record: PointsRecord) => {
+    const express = record.logistics || '顺丰速运 SF1234567890';
+    if (record.status === '待付款') return { text: '待发货 · 付款后安排发货', color: RED };
+    if (record.status === '待收货') return { text: `${express} · 运输中`, color: '#1677FF' };
+    if (record.status === '已完成') return { text: `${express} · 已签收`, color: '#52C41A' };
+    return { text: '订单已取消 · 物流已终止', color: '#999' };
+  };
 
   const getStatusColor = (status: string) => {
     if (status === '待付款') return { bg: '#FFF0F0', text: RED };
@@ -8903,13 +8719,18 @@ const PointsRecordsScreen: React.FC<{ onBack: () => void; onViewDetail: (record:
           <div className="flex flex-col gap-3">
             {filteredRecords.map(record => {
               const colors = getStatusColor(record.status);
+              const logistics = getLogisticsSummary(record);
               return (
                 <div key={record.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 cursor-pointer active:bg-gray-50" onClick={() => onViewDetail(record)}>
                   <img src={record.image} alt={record.goodsName} className="rounded-xl object-cover flex-shrink-0" style={{ width: 56, height: 56 }} />
                   <div className="flex-1 min-w-0 flex flex-col justify-center">
                     <div style={{ fontSize: 12, fontWeight: 600, color: '#1A1A1A' }} className="truncate">{record.goodsName}</div>
                     <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{record.time}</div>
-                    {record.logistics && <div style={{ fontSize: 10, color: RED, marginTop: 2 }} className="truncate">{record.logistics}</div>}
+                    {/* 每个状态都展示对应的物流信息 */}
+                    <div className="flex items-center gap-1" style={{ marginTop: 3, minWidth: 0 }}>
+                      <CarOutlined style={{ fontSize: 10, color: logistics.color, flexShrink: 0 }} />
+                      <span style={{ fontSize: 10, color: logistics.color, fontWeight: 500 }} className="truncate">{logistics.text}</span>
+                    </div>
                   </div>
                   <div className="rounded-lg px-1.5 py-0.5" style={{ background: colors.bg, fontSize: 11, fontWeight: 600, color: colors.text, flexShrink: 0, whiteSpace: 'nowrap' }}>
                     {record.status}
@@ -8927,9 +8748,11 @@ const PointsRecordsScreen: React.FC<{ onBack: () => void; onViewDetail: (record:
 // ─────────────────────────────────────────────
 // Order Detail Screen (订单详情)
 // ─────────────────────────────────────────────
-const OrderDetailScreen: React.FC<{ record: PointsRecord; onBack: () => void; onNavigate: (screen: AppScreen) => void; onOpenGoodsDetail: (goods: PointsGoods) => void }> = ({ record, onBack, onNavigate, onOpenGoodsDetail }) => {
+const OrderDetailScreen: React.FC<{ record: PointsRecord; onBack: () => void; onNavigate: (screen: AppScreen) => void; onOpenGoodsDetail: (goods: PointsGoods) => void; onCancelOrder: () => void }> = ({ record, onBack, onNavigate, onOpenGoodsDetail, onCancelOrder }) => {
   const RED = '#FF4D4F';
   const PRIMARY = '#FF6B35';
+  // 取消订单二次确认弹窗
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const statusColors = {
     '待付款': { bg: '#FFF4EE', text: RED, icon: '#FFF0F0' },
     '待收货': { bg: '#E6F4FF', text: '#1677FF', icon: '#E6F4FF' },
@@ -8938,32 +8761,81 @@ const OrderDetailScreen: React.FC<{ record: PointsRecord; onBack: () => void; on
   };
   const colors = statusColors[record.status as keyof typeof statusColors] || statusColors['已取消'];
 
-  // 获取状态步骤
-  const getStatusSteps = () => {
-    return [
-      { label: '下单', time: record.time, done: true },
-      { label: '支付', time: record.status !== '待付款' ? record.time : '-', done: record.status !== '待付款' },
-      { label: '发货', time: record.status === '待付款' ? '-' : '2026-04-26', done: record.status === '待收货' || record.status === '已完成' },
-      { label: '收货', time: record.status === '已完成' ? '2026-04-28' : '-', done: record.status === '已完成' },
-    ];
+  // 复制文本（订单编号、快递单号共用），复制成功后在按钮上反馈 1.5 秒
+  const copyWithFeedback = async (text: string, setter: (value: boolean) => void) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // 部分环境不支持剪贴板 API，忽略即可
+    }
+    setter(true);
+    setTimeout(() => setter(false), 1500);
   };
-  const steps = getStatusSteps();
 
-  // 获取当前进度索引
-  const getCurrentStepIndex = () => {
-    if (record.status === '待付款') return 1;
-    if (record.status === '待收货') return 2;
-    if (record.status === '已完成') return 3;
-    return 0;
-  };
-  const currentStep = getCurrentStepIndex();
+  // 复制订单编号
+  const orderNo = `YS${record.id.toString().padStart(10, '0')}`;
+  const [copied, setCopied] = useState(false);
+
+  // 物流轨迹（从上到下排列，最新状态在最上方）；待付款、已取消暂无轨迹
+  const hasLogistics = record.status === '待收货' || record.status === '已完成';
+  // 承运信息：仅已发货（待收货/已完成）展示，取消后即使残留单号也不再展示
+  const expressInfo = hasLogistics ? record.logistics || '顺丰速运 SF1234567890' : '';
+  const expressCompany = expressInfo ? expressInfo.split(' ').filter(Boolean)[0] || '顺丰速运' : '';
+
+  // 复制快递单号（从物流信息中取单号部分，如「顺丰速运 SF1234567890」→「SF1234567890」）
+  const expressNo = expressInfo ? expressInfo.split(' ').filter(Boolean).pop() || '' : '';
+  const [copiedExpress, setCopiedExpress] = useState(false);
+
+  // 完整物流轨迹（最新状态在前）：已完成含签收节点，待收货只到派件中
+  const fullLogisticsSteps = [
+    {
+      status: '已签收',
+      time: '2026-04-28 14:20',
+      desc: <>[重庆市,渝中区]快件已签收，签收人凭取货码签收。如有疑问请联系站点电话：<span style={{ color: RED }}>18800097769</span>，可关注“顺丰速运”官方微信公众号获取实时物流信息</>,
+    },
+    {
+      status: '派件中',
+      time: '2026-04-28 09:54',
+      desc: <>[重庆市,渝中区]快件已暂存至解放碑街道菜鸟驿站，如有取件码问题或找不到包裹等问题，请联系快递员<span style={{ color: RED }}>【13330611122】</span>，投诉电话<span style={{ color: RED }}>【023-6127086】</span></>,
+    },
+    {
+      status: '运输中',
+      time: '2026-04-27 08:32',
+      desc: <>[重庆市,渝中区]快件已到达重庆分拨中心，【物流问题无需找商家或平台，请致电<span style={{ color: RED }}>（023-6127086）</span>更快解决】</>,
+    },
+    {
+      status: '已揽件',
+      time: '2026-04-26 10:30',
+      desc: <>[重庆市,渝中区]顺丰速运已揽收快件，快递员（李杰/<span style={{ color: RED }}>13330611122</span>），可关注“顺丰速运”官方微信公众号获取实时物流信息</>,
+    },
+  ];
+  const logisticsSteps = record.status === '已完成'
+    ? fullLogisticsSteps
+    : record.status === '待收货'
+      ? fullLogisticsSteps.filter(step => step.status !== '已签收')  // 未签收前不显示签收节点
+      : [];
+  // 物流状态摘要：随订单状态变化
+  const logisticsStateText = record.status === '待付款'
+    ? '待发货'
+    : record.status === '待收货'
+      ? '派件中'
+      : record.status === '已完成'
+        ? '已签收'
+        : '已终止';
+  const logisticsStateColor = record.status === '待付款'
+    ? RED
+    : record.status === '待收货'
+      ? '#1677FF'
+      : record.status === '已完成'
+        ? '#52C41A'
+        : '#999';
 
   // 底部操作按钮
   const renderActionButtons = () => {
     if (record.status === '待付款') {
       return (
         <div className="flex gap-3">
-          <button className="flex-1 py-3.5 rounded-2xl cursor-pointer border-0 font-semibold" style={{ background: 'white', color: '#666', fontSize: 15, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+          <button onClick={() => setShowCancelConfirm(true)} className="flex-1 py-3.5 rounded-2xl cursor-pointer border-0 font-semibold" style={{ background: 'white', color: '#666', fontSize: 15, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             取消订单
           </button>
           <button className="flex-1 py-3.5 rounded-2xl border-0 cursor-pointer font-semibold text-white" style={{ background: 'linear-gradient(135deg, #FF6B35, #FF8C5A)', fontSize: 15, boxShadow: '0 4px 12px rgba(255,107,53,0.3)' }}>
@@ -9079,10 +8951,25 @@ const OrderDetailScreen: React.FC<{ record: PointsRecord; onBack: () => void; on
             <div className="flex-1 min-w-0">
               <div style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A', lineHeight: 1.5 }}>{record.goodsName}</div>
               <div style={{ fontSize: 12, color: '#888', marginTop: 6 }}>兑换时间：{record.time}</div>
-              {record.logistics && (
+              {expressInfo && (
                 <div className="flex items-center gap-2 mt-2 px-2 py-1 rounded-lg" style={{ background: `${RED}10` }}>
-                  <CarOutlined style={{ fontSize: 12, color: RED }} />
-                  <span style={{ fontSize: 12, color: RED }}>{record.logistics}</span>
+                  <CarOutlined style={{ fontSize: 12, color: RED, flexShrink: 0 }} />
+                  <span style={{ fontSize: 12, color: RED, minWidth: 0 }} className="truncate">{expressInfo}</span>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); copyWithFeedback(expressNo, setCopiedExpress); }}
+                    className="border-0 cursor-pointer flex-shrink-0"
+                    style={{
+                      fontSize: 11,
+                      color: copiedExpress ? '#52C41A' : RED,
+                      background: copiedExpress ? '#F6FFED' : 'white',
+                      borderRadius: 4,
+                      padding: '1px 6px',
+                      marginLeft: 'auto',
+                      transition: 'all .2s',
+                    }}
+                  >
+                    {copiedExpress ? '已复制' : '复制'}
+                  </button>
                 </div>
               )}
             </div>
@@ -9090,81 +8977,28 @@ const OrderDetailScreen: React.FC<{ record: PointsRecord; onBack: () => void; on
           </div>
         </div>
 
-        {/* 订单进度时间线 - 改进设计 */}
-        <div className="mx-4 mt-4 rounded-2xl bg-white p-5" style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: '#1A1A1A', marginBottom: 20 }}>订单进度</div>
-          {/* 横向步骤条 */}
-          <div className="flex items-start">
-            {steps.map((step, idx) => (
-              <div key={idx} className="flex-1 flex flex-col items-center relative">
-                {/* 连接线 - 在点的上方 */}
-                {idx < steps.length - 1 && (
-                  <div
-                    className="absolute"
-                    style={{
-                      top: 11,
-                      left: '50%',
-                      right: '-50%',
-                      height: 3,
-                      background: idx < currentStep ? '#52C41A' : '#E8E8E8',
-                      zIndex: 0,
-                    }}
-                  />
-                )}
-                {/* 圆点 */}
-                <div
-                  className="flex items-center justify-center rounded-full z-10"
-                  style={{
-                    width: 24,
-                    height: 24,
-                    background: idx <= currentStep ? '#52C41A' : '#E8E8E8',
-                    boxShadow: idx <= currentStep ? '0 2px 8px rgba(82,196,26,0.4)' : 'none',
-                  }}
-                >
-                  {idx < currentStep && <CheckOutlined style={{ fontSize: 12, color: 'white' }} />}
-                  {idx === currentStep && <div className="w-2 h-2 rounded-full bg-white" />}
-                </div>
-                {/* 标签 */}
-                <div style={{ fontSize: 12, color: idx <= currentStep ? '#52C41A' : '#999', marginTop: 10, fontWeight: idx <= currentStep ? 600 : 400 }}>{step.label}</div>
-                <div style={{ fontSize: 10, color: '#CCC', marginTop: 4 }}>{step.time}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 物流详情（待收货状态） */}
-        {record.status === '待收货' && record.logistics && (
-          <div className="mx-4 mt-3 rounded-2xl bg-white p-4" style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
-            <div className="flex items-center gap-2 mb-4">
-              <CarOutlined style={{ fontSize: 18, color: '#1677FF' }} />
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A' }}>物流信息</span>
-              <span style={{ fontSize: 12, color: '#888', marginLeft: 'auto' }}>{record.logistics}</span>
-            </div>
-            <div className="relative pl-4" style={{ borderLeft: '2px solid #E8E8E8' }}>
-              <div className="absolute w-2 h-2 rounded-full bg-green-500" style={{ left: -5, top: 4 }} />
-              <div style={{ fontSize: 13, color: '#1A1A1A', fontWeight: 500, marginLeft: 8 }}>包裹已到达重庆分拨中心</div>
-              <div style={{ fontSize: 11, color: '#999', marginLeft: 8, marginTop: 2 }}>2026-04-27 08:32</div>
-
-              <div className="absolute w-2 h-2 rounded-full" style={{ left: -5, top: 44, background: '#52C41A' }} />
-              <div style={{ fontSize: 13, color: '#1A1A1A', fontWeight: 500, marginLeft: 8, marginTop: 32 }}>包裹正在配送途中</div>
-              <div style={{ fontSize: 11, color: '#999', marginLeft: 8, marginTop: 2 }}>2026-04-27 14:15</div>
-
-              <div className="absolute w-2 h-2 rounded-full" style={{ left: -5, top: 84, background: '#52C41A' }} />
-              <div style={{ fontSize: 13, color: '#1A1A1A', fontWeight: 500, marginLeft: 8, marginTop: 72 }}>商家已发货</div>
-              <div style={{ fontSize: 11, color: '#999', marginLeft: 8, marginTop: 2 }}>2026-04-26 10:30</div>
-            </div>
-          </div>
-        )}
-
         {/* 订单信息 */}
-        <div className="mx-4 mt-3 rounded-2xl bg-white p-4" style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
+        <div className="mx-4 mt-4 rounded-2xl bg-white p-4" style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: '#1A1A1A', marginBottom: 16 }}>订单信息</div>
           <div className="flex flex-col gap-3">
             <div className="flex justify-between items-center">
               <span style={{ fontSize: 13, color: '#888' }}>订单编号</span>
               <div className="flex items-center gap-2">
-                <span style={{ fontSize: 13, color: '#1A1A1A' }}>YS{record.id.toString().padStart(10, '0')}</span>
-                <button style={{ fontSize: 12, color: PRIMARY, background: `${PRIMARY}15`, border: 'none', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>复制</button>
+                <span style={{ fontSize: 13, color: '#1A1A1A' }}>{orderNo}</span>
+                <button
+                  onClick={() => copyWithFeedback(orderNo, setCopied)}
+                  className="border-0 cursor-pointer"
+                  style={{
+                    fontSize: 12,
+                    color: copied ? '#52C41A' : PRIMARY,
+                    background: copied ? '#F6FFED' : `${PRIMARY}15`,
+                    borderRadius: 4,
+                    padding: '2px 8px',
+                    transition: 'all .2s',
+                  }}
+                >
+                  {copied ? '已复制' : '复制'}
+                </button>
               </div>
             </div>
             <div className="flex justify-between items-center">
@@ -9177,12 +9011,124 @@ const OrderDetailScreen: React.FC<{ record: PointsRecord; onBack: () => void; on
             </div>
           </div>
         </div>
+
+        {/* 物流信息 - 树状轨迹，最新状态在最上方；无轨迹时展示空态 */}
+        <div className="mx-4 mt-3 rounded-2xl bg-white p-4" style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.04)' }}>
+          <div className="flex items-center gap-2">
+            <CarOutlined style={{ fontSize: 18, color: '#1677FF' }} />
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#1A1A1A' }}>物流信息</span>
+            <span className="rounded-full" style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 600, color: logisticsStateColor, background: `${logisticsStateColor}15`, padding: '2px 8px' }}>
+              {logisticsStateText}
+            </span>
+          </div>
+
+          {/* 承运商 + 快递单号 + 复制 */}
+          {expressInfo && (
+            <div className="flex items-center gap-2 mt-3 px-3 py-2 rounded-xl" style={{ background: '#F7F8FA' }}>
+              <span style={{ fontSize: 12, color: '#666', flexShrink: 0 }}>{expressCompany}</span>
+              <span style={{ fontSize: 12, color: '#1A1A1A', fontWeight: 600, minWidth: 0 }} className="truncate">{expressNo}</span>
+              <button
+                onClick={() => copyWithFeedback(expressNo, setCopiedExpress)}
+                className="border-0 cursor-pointer flex-shrink-0"
+                style={{
+                  marginLeft: 'auto',
+                  fontSize: 11,
+                  color: copiedExpress ? '#52C41A' : '#1677FF',
+                  background: copiedExpress ? '#F6FFED' : 'white',
+                  borderRadius: 4,
+                  padding: '2px 8px',
+                  transition: 'all .2s',
+                }}
+              >
+                {copiedExpress ? '已复制' : '复制单号'}
+              </button>
+            </div>
+          )}
+
+          {logisticsSteps.length === 0 ? (
+            /* 空态：待付款、已取消等无物流轨迹的订单 */
+            <div className="flex flex-col items-center justify-center" style={{ padding: '16px 0 8px' }}>
+              <div className="flex items-center justify-center rounded-full" style={{ width: 48, height: 48, background: '#F7F7F7' }}>
+                <CarOutlined style={{ fontSize: 22, color: '#D9D9D9' }} />
+              </div>
+              <div style={{ fontSize: 13, color: '#BBB', marginTop: 10 }}>
+                {record.status === '待付款' ? '订单待付款，付款后商家将安排发货' : '订单已取消，物流已终止'}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4">
+              {logisticsSteps.map((item, idx) => {
+                const isLatest = idx === 0;
+                const isLast = idx === logisticsSteps.length - 1;
+                return (
+                  <div key={item.status} className="relative" style={{ paddingLeft: 20, paddingBottom: isLast ? 0 : 20 }}>
+                    {/* 连接线 */}
+                    {!isLast && (
+                      <div style={{ position: 'absolute', left: 3, top: 14, bottom: 0, width: 2, background: '#F0F0F0' }} />
+                    )}
+                    {/* 圆点：最新一条为实心红点 + 光晕 */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        top: 6,
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: isLatest ? RED : '#FFC2C2',
+                        boxShadow: isLatest ? `0 0 0 3px ${RED}1F` : 'none',
+                      }}
+                    />
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span style={{ fontSize: 15, fontWeight: 700, color: isLatest ? RED : '#1A1A1A' }}>{item.status}</span>
+                      <span style={{ fontSize: 12, color: '#999' }}>{item.time}</span>
+                      {isLatest && (
+                        <span className="rounded" style={{ fontSize: 10, fontWeight: 600, color: RED, background: `${RED}15`, padding: '1px 5px' }}>最新</span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 13, color: isLatest ? '#333' : '#777', lineHeight: 1.7, marginTop: 6 }}>{item.desc}</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 底部操作按钮 - 固定在手机框架内 */}
       <div className="flex-shrink-0 px-4 py-4" style={{ background: 'white', boxShadow: '0 -2px 12px rgba(0,0,0,0.08)' }}>
         {renderActionButtons()}
       </div>
+
+      {/* 取消订单确认弹窗 */}
+      {showCancelConfirm && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.5)' }}>
+          <div className="flex flex-col rounded-3xl p-6 mx-4" style={{ background: 'white', width: '100%', maxWidth: 300, boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#1A1A1A', marginBottom: 12, textAlign: 'center' }}>
+              确认取消订单？
+            </div>
+            <div style={{ fontSize: 14, color: '#666', lineHeight: 1.6, marginBottom: 24, textAlign: 'center' }}>
+              取消后订单将关闭，已选择的商品需重新兑换
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowCancelConfirm(false)}
+                className="flex-1 border-0 cursor-pointer rounded-xl"
+                style={{ height: 44, background: '#F5F5F5', fontSize: 15, fontWeight: 600, color: '#666' }}
+              >
+                再想想
+              </button>
+              <button
+                onClick={() => { setShowCancelConfirm(false); onCancelOrder(); }}
+                className="flex-1 border-0 cursor-pointer rounded-xl"
+                style={{ height: 44, background: RED, fontSize: 15, fontWeight: 600, color: 'white' }}
+              >
+                确认取消
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -9469,7 +9415,7 @@ const MyWalletScreen: React.FC<{ onBack: () => void; onNavigate?: (screen: AppSc
         </button>
         <div className="flex-1 text-center" style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>我的钱包</div>
         <div className="flex justify-end" style={{ width: 32 }}>
-          <span style={{ fontSize: 14, color: '#1A1A1A', cursor: 'pointer' }}>设置</span>
+          <span onClick={() => { if (onNavigate) onNavigate('payment-settings'); }} style={{ fontSize: 14, color: '#1A1A1A', cursor: 'pointer' }}>设置</span>
         </div>
       </div>
 
@@ -9673,13 +9619,9 @@ const MyPointsScreen: React.FC<{ onBack: () => void; onNavigate?: (screen: AppSc
               <div style={{ fontSize: 14, color: '#333', lineHeight: 1.8 }}>
                 <div style={{ fontWeight: 700, marginBottom: 6, color: '#FF6B35' }}>一、如何获得积分</div>
                 <div>1. <b>每日签到</b>：完成每日签到可获得 <b>+5</b> 积分，连续签到奖励翻倍。</div>
-                <div>2. <b>看视频奖励</b>：浏览同城视频 30 分钟可获 <b>+10</b> 积分。</div>
-                <div>3. <b>发布动态</b>：发布一条优质动态可获得 <b>+20</b> 积分。</div>
-                <div>4. <b>评论互动</b>：每条评论被作者回复可获 <b>+5</b> 积分。</div>
-                <div>5. <b>邀请好友</b>：邀请好友成功注册可获 <b>+50</b> 积分。</div>
-                <div>6. <b>完善资料</b>：完善个人资料可一次性获得 <b>+30</b> 积分。</div>
-                <div>7. <b>绑定手机号</b>：绑定手机号可获 <b>+20</b> 积分。</div>
-                <div>8. <b>观看直播</b>：累计观看直播满 30 分钟可获 <b>+15</b> 积分。</div>
+                <div>2. <b>看视频奖励</b>：浏览同城或熟人视频 10S 可获 <b>+10</b> 积分。</div>
+                <div>3. <b>评论互动</b>：每条评论被作者回复可获 <b>+5</b> 积分。</div>
+                <div>4. <b>邀请好友</b>：邀请好友成功注册可获 <b>+50</b> 积分。</div>
 
                 <div style={{ fontWeight: 700, marginTop: 16, marginBottom: 6, color: '#FF6B35' }}>二、积分使用</div>
                 <div>1. 积分可在 <b>积分商城</b> 兑换精美礼品。</div>
@@ -9725,9 +9667,7 @@ const MyAssetsScreen: React.FC<{ onBack: () => void; onNavigate?: (screen: AppSc
           <ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} />
         </button>
         <div className="flex-1 text-center" style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>我的资产</div>
-        <div className="flex justify-end" style={{ width: 32 }}>
-          <span style={{ fontSize: 14, color: '#1A1A1A', cursor: 'pointer' }}>更多</span>
-        </div>
+        <div style={{ width: 32 }} />
       </div>
 
       {/* 内容区 */}
@@ -9864,6 +9804,665 @@ const MyAccountScreen: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           </div>
         </div>
       </div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// Bank Card Types & Constants
+// ─────────────────────────────────────────────
+interface BankCard {
+  id: number;
+  cardholder: string;   // 持卡人
+  cardNo: string;       // 完整卡号（保存时使用）
+  cardTail: string;     // 列表显示末四位
+  bankName: string;     // 开户行
+  phone: string;        // 银行预留手机号
+}
+
+const BANK_LIST: { code: string; name: string }[] = [
+  { code: 'ICBC', name: '中国工商银行' },
+  { code: 'ABC', name: '中国农业银行' },
+  { code: 'CCB', name: '中国建设银行' },
+  { code: 'BOC', name: '中国银行' },
+  { code: 'CMB', name: '招商银行' },
+  { code: 'SPDB', name: '浦发银行' },
+  { code: 'CMBC', name: '中国民生银行' },
+  { code: 'CIB', name: '兴业银行' },
+  { code: 'CEB', name: '中国光大银行' },
+  { code: 'PAB', name: '平安银行' },
+];
+
+const BANK_THEMES: Record<string, { bg: string; logo: string }> = {
+  ICBC: { bg: 'linear-gradient(135deg,#E83E2B 0%,#B72019 100%)', logo: 'ICBC' },
+  ABC:  { bg: 'linear-gradient(135deg,#1F7E3A 0%,#0E5C24 100%)', logo: 'ABC'  },
+  CCB:  { bg: 'linear-gradient(135deg,#1B4FA0 0%,#0D2E66 100%)', logo: 'CCB'  },
+  BOC:  { bg: 'linear-gradient(135deg,#B0202C 0%,#7E1620 100%)', logo: 'BOC'  },
+  CMB:  { bg: 'linear-gradient(135deg,#9B1B32 0%,#5E0E1E 100%)', logo: 'CMB'  },
+  SPDB: { bg: 'linear-gradient(135deg,#1F5CAB 0%,#143C77 100%)', logo: 'SPDB' },
+  CMBC: { bg: 'linear-gradient(135deg,#2A6CB3 0%,#194A82 100%)', logo: 'CMBC' },
+  CIB:  { bg: 'linear-gradient(135deg,#1E64C8 0%,#11458F 100%)', logo: 'CIB'  },
+  CEB:  { bg: 'linear-gradient(135deg,#7E1F8C 0%,#4D1159 100%)', logo: 'CEB'  },
+  PAB:  { bg: 'linear-gradient(135deg,#E6711A 0%,#B84F0E 100%)', logo: 'PAB'  },
+};
+
+// ─────────────────────────────────────────────
+// Payment Settings Screen (收付设置)
+// ─────────────────────────────────────────────
+const PaymentSettingsScreen: React.FC<{
+  onBack: () => void;
+  onNavigate?: (screen: AppScreen) => void;
+  bankCards: BankCard[];
+  onSaveCards: (cards: BankCard[]) => void;
+  onOpenCard: (card: BankCard) => void;
+}> = ({ onBack, onNavigate, bankCards, onSaveCards, onOpenCard }) => {
+  const [alipayBound, setAlipayBound] = React.useState(false);
+  const [alipayAccount, setAlipayAccount] = React.useState('');
+  const [showBind, setShowBind] = React.useState(false);
+  // 预置一张已添加的工商银行卡，id 写为负数以避免与新增卡 id 冲突
+  const PRESET_CARD: BankCard = {
+    id: -1,
+    cardholder: '张三',
+    cardNo: '6212268888888886110',
+    cardTail: '6110',
+    bankName: 'ICBC',
+    phone: '13800138000',
+  };
+
+  const handleBindAlipay = () => {
+    const phone = (alipayAccount || '').trim();
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      alert('请输入正确的支付宝账号（11位手机号）');
+      return;
+    }
+    setAlipayBound(true);
+    setAlipayAccount(phone);
+    setShowBind(false);
+  };
+
+  const handleUnbind = () => {
+    setAlipayBound(false);
+    setAlipayAccount('');
+  };
+
+  return (
+    <div className="flex flex-col" style={{ background: '#F2F2F2', minHeight: '100%' }}>
+      {/* 顶部导航栏 */}
+      <div className="flex items-center px-4" style={{ background: 'white', height: 52, borderBottom: '1px solid #F0F0F0' }}>
+        <button onClick={onBack} className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1" style={{ width: 32 }}>
+          <ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} />
+        </button>
+        <div className="flex-1 text-center" style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>收付设置</div>
+        <div style={{ width: 32 }} />
+      </div>
+
+      {/* 滚动区 */}
+      <div className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+        {/* 收款账户 */}
+        <div className="px-4" style={{ paddingTop: 16 }}>
+          <div style={{ fontSize: 13, color: '#999', marginBottom: 8, paddingLeft: 4 }}>收款账户</div>
+          <div className="rounded-2xl bg-white">
+            <div className="flex items-center px-4" style={{ height: 64 }}>
+              <div className="flex items-center justify-center rounded-xl flex-shrink-0"
+                style={{ width: 40, height: 40, background: '#E6F4FF' }}>
+                {/* 支付宝 logo 占位 */}
+                <span style={{ fontSize: 14, fontWeight: 700, color: '#1677FF' }}>支</span>
+              </div>
+              <div className="flex flex-col" style={{ marginLeft: 12, flex: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: '#1A1A1A', lineHeight: 1.2 }}>支付宝</span>
+                <span style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+                  {alipayBound ? `已绑定 · ${alipayAccount.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2')}` : '未绑定'}
+                </span>
+              </div>
+              {alipayBound ? (
+                <span onClick={handleUnbind}
+                  className="rounded-full cursor-pointer active:scale-95 transition-transform"
+                  style={{ height: 30, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #FF4D4F', color: '#FF4D4F', fontSize: 13 }}>
+                  解绑
+                </span>
+              ) : (
+                <span onClick={() => setShowBind(true)}
+                  className="rounded-full cursor-pointer active:scale-95 transition-transform"
+                  style={{ height: 30, padding: '0 14px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #FF4D4F', color: '#FF4D4F', fontSize: 13 }}>
+                  去绑定
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 收款银行卡 */}
+        <div className="px-4" style={{ paddingTop: 20 }}>
+          <div style={{ fontSize: 13, color: '#999', marginBottom: 8, paddingLeft: 4 }}>收款银行卡</div>
+          <div className="rounded-2xl bg-white">
+            <div>
+                {[PRESET_CARD, ...bankCards].map((card, idx, arr) => {
+                  const theme = BANK_THEMES[card.bankName] || { bg: 'linear-gradient(135deg,#666 0%,#333 100%)', logo: card.bankName.slice(0, 4) };
+                  return (
+                    <div key={card.id}
+                      onClick={() => onOpenCard(card)}
+                      className="flex items-center px-4 cursor-pointer active:opacity-80"
+                      style={{ height: 56, borderBottom: idx < arr.length - 1 ? '1px solid #F2F2F2' : 'none' }}>
+                      <div className="flex items-center justify-center rounded-lg flex-shrink-0"
+                        style={{ width: 32, height: 32, background: theme.bg, color: 'white', fontSize: 11, fontWeight: 700 }}>
+                        {theme.logo}
+                      </div>
+                      <div className="flex flex-col" style={{ marginLeft: 10, flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                        <span style={{
+                          fontSize: 15, fontWeight: 400, color: '#1A1A1A', lineHeight: 1.2,
+                          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                        }}>
+                          {(BANK_LIST.find(b => b.code === card.bankName)?.name) || card.bankName}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: 13, color: '#666', fontFamily: 'monospace', marginRight: 8, whiteSpace: 'nowrap' }}>
+                        {(() => {
+                          const no = card.cardNo;
+                          if (no.length <= 10) return no;
+                          return `${no.slice(0, 6)}**********${no.slice(-4)}`;
+                        })()}
+                      </span>
+                      <RightOutlined style={{ fontSize: 12, color: '#CCC' }} />
+                    </div>
+                  );
+                })}
+                <div className="flex items-center justify-center cursor-pointer active:opacity-80"
+                  onClick={() => { if (onNavigate) onNavigate('add-bank-card'); }}
+                  style={{ height: 56, color: '#FF6B35', fontSize: 14, fontWeight: 600, gap: 6, borderTop: '1px solid #F2F2F2' }}>
+                  <PlusOutlined style={{ fontSize: 14, color: '#FF6B35' }} />
+                  <span>添加银行卡</span>
+                </div>
+              </div>
+          </div>
+        </div>
+
+        {/* 说明文案 */}
+        <div className="px-4" style={{ paddingTop: 12, paddingBottom: 32 }}>
+          <div style={{ fontSize: 12, color: '#BBB', lineHeight: 1.6, padding: '0 4px' }}>
+            收款账户用于接收您的内容合作收益与数据贡献收益，平台不收取任何手续费。
+          </div>
+        </div>
+      </div>
+
+      {/* 绑定支付宝弹窗 */}
+      {showBind && (
+        <div className="absolute inset-0 z-50 flex items-end"
+          style={{ background: 'rgba(0,0,0,0.5)' }}
+          onClick={() => setShowBind(false)}>
+          <div className="w-full rounded-t-3xl bg-white flex flex-col"
+            style={{ maxHeight: '60%' }}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0"
+              style={{ borderBottom: '1px solid #F2F2F2' }}>
+              <div style={{ width: 24 }} />
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#1A1A1A' }}>绑定支付宝</span>
+              <CloseOutlined
+                onClick={() => setShowBind(false)}
+                style={{ fontSize: 18, color: '#999', cursor: 'pointer', width: 24, textAlign: 'right' }} />
+            </div>
+            <div className="px-5 py-4" style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <div style={{ fontSize: 13, color: '#888', marginBottom: 6 }}>支付宝账号（手机号）</div>
+              <input value={alipayAccount} onChange={(e) => setAlipayAccount(e.target.value)}
+                placeholder="请输入支付宝绑定的手机号"
+                className="w-full outline-none"
+                style={{ fontSize: 16, padding: '10px 12px', borderRadius: 10, border: '1px solid #E8E8E8' }} />
+              <div style={{ fontSize: 12, color: '#BBB', marginTop: 10, lineHeight: 1.6 }}>
+                绑定后，您的提现金额将自动转入该支付宝账户。
+              </div>
+            </div>
+            <div className="px-4 pt-3 flex-shrink-0" style={{ paddingBottom: 34, background: 'white', borderTop: '1px solid #F2F2F2' }}>
+              <button onClick={handleBindAlipay}
+                className="w-full rounded-full border-0 cursor-pointer font-semibold active:scale-95 transition-transform"
+                style={{ height: 48, background: 'linear-gradient(135deg, #FF6B35 0%, #FF9A56 100%)', color: 'white', fontSize: 16 }}>
+                确认绑定
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// Add Bank Card Screen (添加银行卡)
+// ─────────────────────────────────────────────
+const AddBankCardScreen: React.FC<{
+  onBack: () => void;
+  onSave: (card: BankCard) => void;
+}> = ({ onBack, onSave }) => {
+  // 持卡人固定为示例值「王**」，不可编辑；卡号由用户输入后自动识别开户行
+  const [cardholder] = React.useState('王**');
+  const [cardNo, setCardNo] = React.useState('');
+  const [bankCode, setBankCode] = React.useState('');
+  const [phone, setPhone] = React.useState('');
+  const [smsCode, setSmsCode] = React.useState('');
+  const [showBankPicker, setShowBankPicker] = React.useState(false);
+  const [showAgreement, setShowAgreement] = React.useState(false);
+  const [agreed, setAgreed] = React.useState(false);
+  const [sendingCode, setSendingCode] = React.useState(false);
+  const [countdown, setCountdown] = React.useState(0);
+
+  const isCardholderOk = cardholder.trim().length >= 2;
+  const cleanCardNo = cardNo.replace(/\s/g, '');
+  const isCardNoOk = /^\d{16,19}$/.test(cleanCardNo);
+  const isBankOk = bankCode.length > 0;
+  const isPhoneOk = /^1[3-9]\d{9}$/.test(phone);
+  const isSmsOk = smsCode.length >= 4;
+  const isValid = isCardholderOk && isCardNoOk && isBankOk && isPhoneOk && isSmsOk && agreed;
+
+  // 倒计时
+  React.useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+  const formatCardNo = (val: string) => {
+    const digits = val.replace(/\D/g, '').slice(0, 19);
+    return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  };
+
+  const detectBank = (no: string) => {
+    if (no.length < 6) return;
+    // 简化处理：根据前 4-6 位粗略识别（演示用 BIN 段）
+    const prefix4 = no.slice(0, 4);
+    const prefix6 = no.slice(0, 6);
+    if (/^(10|11)/.test(prefix4)) return 'ICBC';
+    if (/^(40|41)/.test(prefix4)) return 'ABC';
+    if (/^(43|44|45|48)/.test(prefix4)) return 'CCB';
+    if (/^62/.test(prefix6)) return 'CMB';
+    return undefined;
+  };
+
+  const handleCardNoChange = (val: string) => {
+    const formatted = formatCardNo(val);
+    setCardNo(formatted);
+    const clean = formatted.replace(/\s/g, '');
+    const detected = detectBank(clean);
+    if (detected && BANK_LIST.find(b => b.code === detected)) {
+      setBankCode(detected);
+    }
+  };
+
+  const handleSendCode = () => {
+    if (!isPhoneOk || sendingCode) return;
+    setSendingCode(true);
+    setCountdown(60);
+  };
+
+  const handleSave = () => {
+    if (!isValid) return;
+    const card: BankCard = {
+      id: Date.now(),
+      cardholder: cardholder.trim(),
+      cardNo: cleanCardNo,
+      cardTail: cleanCardNo.slice(-4),
+      bankName: bankCode,
+      phone: phone.trim(),
+    };
+    onSave(card);
+  };
+
+  const selectedBank = BANK_LIST.find(b => b.code === bankCode);
+
+  return (
+    <div className="flex flex-col h-full" style={{ background: '#F5F4F0' }}>
+      {/* 顶部导航栏 */}
+      <div className="flex items-center gap-2 px-4 flex-shrink-0 relative" style={{ background: 'white', height: 54, borderBottom: '1px solid #F0F0F0' }}>
+        <button onClick={onBack} className="flex items-center justify-center rounded-xl border-0 bg-transparent cursor-pointer p-1">
+          <ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} />
+        </button>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          <span style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>添加银行卡</span>
+        </div>
+        <button onClick={handleSave} disabled={!isValid}
+          className="border-0 cursor-pointer active:scale-95 ml-auto"
+          style={{ height: 32, padding: '0 14px', borderRadius: 16, background: isValid ? '#FF6B35' : '#D9D9D9', color: 'white', fontSize: 13, fontWeight: 600 }}>
+          保存
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4" style={{ display: 'flex', flexDirection: 'column', gap: 16, WebkitOverflowScrolling: 'touch' }}>
+        {/* 提示 */}
+        <div className="flex items-start gap-2 rounded-xl" style={{ background: '#FFF7E6', padding: '10px 12px' }}>
+          <SafetyOutlined style={{ color: '#FFA940', fontSize: 14, flexShrink: 0, marginTop: 2 }} />
+          <div style={{ fontSize: 12, color: '#874D00', lineHeight: 1.6 }}>
+            请绑定持卡人本人的银行卡，平台将通过银行预留手机号进行 4 位短信验证码校验以确保资金安全。
+          </div>
+        </div>
+
+        {/* 持卡人（不可编辑） */}
+        <div style={{ borderRadius: 14, background: '#F5F5F5', padding: '12px 14px' }}>
+          <div style={{ fontSize: 13, color: '#999', marginBottom: 6 }}>持卡人</div>
+          <input value={cardholder} disabled
+            maxLength={20}
+            className="w-full outline-none"
+            style={{ fontSize: 16, border: 'none', background: 'transparent', color: '#888', cursor: 'not-allowed' }} />
+        </div>
+
+        {/* 卡号 */}
+        <div style={{ borderRadius: 14, background: 'white', padding: '12px 14px' }}>
+          <div style={{ fontSize: 13, color: '#888', marginBottom: 6 }}>
+            银行卡号<span style={{ color: '#FF4D4F', marginLeft: 2 }}>*</span>
+          </div>
+          <div className="flex items-center">
+            <input value={cardNo} onChange={(e) => handleCardNoChange(e.target.value)}
+              placeholder="请输入 16-19 位银行卡号"
+              inputMode="numeric"
+              className="flex-1 outline-none"
+              style={{ fontSize: 18, border: 'none', background: 'transparent', fontFamily: 'monospace', letterSpacing: 1 }} />
+            {selectedBank && (
+              <div className="flex items-center gap-1 flex-shrink-0" style={{ marginLeft: 8 }}>
+                <div className="flex items-center justify-center rounded-md"
+                  style={{ width: 28, height: 28, background: (BANK_THEMES[bankCode]?.bg) || '#666', color: 'white', fontSize: 9, fontWeight: 700 }}>
+                  {BANK_THEMES[bankCode]?.logo || bankCode}
+                </div>
+                <span style={{ fontSize: 12, color: '#666' }}>{selectedBank.name.replace('中国', '').replace('银行', '')}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* 开户银行：根据卡号自动填充，不可选择 */}
+        <div className="rounded-2xl bg-white"
+          style={{ padding: '14px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ fontSize: 13, color: '#888' }}>开户银行</span>
+          <div className="flex items-center" style={{ gap: 6 }}>
+            <span style={{ fontSize: 14, color: selectedBank ? '#1A1A1A' : '#BBB' }}>
+              {selectedBank ? selectedBank.name : '根据银行卡号自动填充'}
+            </span>
+          </div>
+        </div>
+
+        {/* 预留手机号 */}
+        <div style={{ borderRadius: 14, background: 'white', padding: '12px 14px' }}>
+          <div style={{ fontSize: 13, color: '#888', marginBottom: 6 }}>
+            银行预留手机号<span style={{ color: '#FF4D4F', marginLeft: 2 }}>*</span>
+          </div>
+          <input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 11))}
+            placeholder="请输入银行预留的手机号"
+            inputMode="numeric"
+            className="w-full outline-none"
+            style={{ fontSize: 16, border: 'none', background: 'transparent' }} />
+        </div>
+
+        {/* 短信验证码 */}
+        <div style={{ borderRadius: 14, background: 'white', padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <input value={smsCode} onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="请输入 6 位短信验证码"
+            inputMode="numeric"
+            className="flex-1 outline-none"
+            style={{ fontSize: 16, border: 'none', background: 'transparent' }} />
+          <button onClick={handleSendCode} disabled={!isPhoneOk || countdown > 0}
+            className="border-0 cursor-pointer"
+            style={{
+              marginLeft: 8, height: 32, padding: '0 12px', borderRadius: 16,
+              background: (!isPhoneOk || countdown > 0) ? '#F5F5F5' : '#FFF4EF',
+              color: (!isPhoneOk || countdown > 0) ? '#BBB' : '#FF6B35',
+              fontSize: 13, fontWeight: 600,
+            }}>
+            {countdown > 0 ? `${countdown}s 后重发` : '获取验证码'}
+          </button>
+        </div>
+
+        {/* 协议 */}
+        <label className="flex items-start gap-2 cursor-pointer" style={{ padding: '0 4px' }}>
+          <div onClick={(e) => { e.preventDefault(); setAgreed(!agreed); }}
+            className="flex items-center justify-center flex-shrink-0"
+            style={{
+              width: 16, height: 16, borderRadius: 8, marginTop: 1,
+              background: agreed ? '#FF6B35' : 'white',
+              border: agreed ? 'none' : '1px solid #D9D9D9',
+            }}>
+            {agreed && <CheckOutlined style={{ fontSize: 10, color: 'white' }} />}
+          </div>
+          <span style={{ fontSize: 12, color: '#999', lineHeight: 1.6 }}>
+            我已阅读并同意
+            <span onClick={(e) => { e.preventDefault(); setShowAgreement(true); }}
+              style={{ color: '#FF6B35', marginLeft: 2 }}>《银行卡绑定服务协议》</span>
+            ，确认以上信息真实有效。
+          </span>
+        </label>
+      </div>
+
+      {/* 底部保存按钮 */}
+      <div className="flex-shrink-0 px-4" style={{ padding: '12px 0 24px', background: 'white', borderTop: '1px solid #F0F0F0' }}>
+        <button onClick={handleSave} disabled={!isValid}
+          className="w-full rounded-full border-0 cursor-pointer font-semibold active:scale-95 transition-transform"
+          style={{
+            height: 48,
+            background: isValid ? 'linear-gradient(135deg, #FF6B35 0%, #FF9A56 100%)' : '#E5E5E5',
+            color: 'white', fontSize: 16, boxShadow: isValid ? '0 -2px 12px rgba(255,107,53,0.25)' : 'none',
+          }}>
+          保存银行卡
+        </button>
+      </div>
+
+      {/* 开户行选择弹窗 */}
+      {showBankPicker && (
+        <div className="absolute inset-0 z-50 flex items-end"
+          style={{ background: 'rgba(0,0,0,0.5)' }}
+          onClick={() => setShowBankPicker(false)}>
+          <div className="w-full rounded-t-3xl bg-white flex flex-col"
+            style={{ maxHeight: '70%' }}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0"
+              style={{ borderBottom: '1px solid #F2F2F2' }}>
+              <div style={{ width: 24 }} />
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#1A1A1A' }}>选择开户银行</span>
+              <CloseOutlined
+                onClick={() => setShowBankPicker(false)}
+                style={{ fontSize: 18, color: '#999', cursor: 'pointer', width: 24, textAlign: 'right' }} />
+            </div>
+            <div className="overflow-y-auto" style={{ flex: 1, WebkitOverflowScrolling: 'touch' }}>
+              {BANK_LIST.map((b) => {
+                const theme = BANK_THEMES[b.code];
+                const active = bankCode === b.code;
+                return (
+                  <div key={b.code}
+                    onClick={() => { setBankCode(b.code); setShowBankPicker(false); }}
+                    className="flex items-center px-5 cursor-pointer active:opacity-80"
+                    style={{
+                      height: 56,
+                      background: active ? '#FFF4EF' : 'white',
+                      borderBottom: '1px solid #F5F5F5',
+                    }}>
+                    <div className="flex items-center justify-center rounded-lg flex-shrink-0"
+                      style={{ width: 32, height: 32, background: theme.bg, color: 'white', fontSize: 10, fontWeight: 700 }}>
+                      {theme.logo}
+                    </div>
+                    <span style={{ flex: 1, marginLeft: 12, fontSize: 15, color: '#1A1A1A' }}>{b.name}</span>
+                    {active && <CheckOutlined style={{ fontSize: 16, color: '#FF6B35' }} />}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 协议弹窗 */}
+      {showAgreement && (
+        <div className="absolute inset-0 z-50 flex items-end"
+          style={{ background: 'rgba(0,0,0,0.5)' }}
+          onClick={() => setShowAgreement(false)}>
+          <div className="w-full rounded-t-3xl bg-white flex flex-col"
+            style={{ maxHeight: '70%' }}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 flex-shrink-0"
+              style={{ borderBottom: '1px solid #F2F2F2' }}>
+              <div style={{ width: 24 }} />
+              <span style={{ fontSize: 16, fontWeight: 700, color: '#1A1A1A' }}>银行卡绑定服务协议</span>
+              <CloseOutlined
+                onClick={() => setShowAgreement(false)}
+                style={{ fontSize: 18, color: '#999', cursor: 'pointer', width: 24, textAlign: 'right' }} />
+            </div>
+            <div className="px-5 py-4" style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', fontSize: 13, color: '#555', lineHeight: 1.8 }}>
+              <div style={{ fontWeight: 700, marginBottom: 8, color: '#1A1A1A', fontSize: 15 }}>一、服务说明</div>
+              <div>1. 本服务由益寿巴渝平台提供，用于您接收内容合作收益与数据贡献收益的提现。</div>
+              <div>2. 您绑定的银行卡须为持卡人本人名下的有效借记卡（储蓄卡）。</div>
+              <div>3. 平台仅做银行卡四要素核验（卡号、姓名、身份证号、银行预留手机号），不会留存您的敏感支付信息。</div>
+              <div style={{ fontWeight: 700, marginTop: 16, marginBottom: 8, color: '#1A1A1A', fontSize: 15 }}>二、安全保障</div>
+              <div>1. 平台采用银行级加密通道传输（SSL/TLS 1.3），银行卡号仅用于校验。</div>
+              <div>2. 您可通过"收付设置"随时查看、解除绑定银行卡。</div>
+              <div>3. 如发现账户异常，请第一时间联系平台客服冻结收款功能。</div>
+              <div style={{ fontWeight: 700, marginTop: 16, marginBottom: 8, color: '#1A1A1A', fontSize: 15 }}>三、用户承诺</div>
+              <div>1. 您承诺所提交的身份信息与银行卡均为本人合法持有。</div>
+              <div>2. 您承诺不会利用本服务从事任何违法违规行为，包括但不限于洗钱、套现等。</div>
+              <div>3. 因您自身原因导致的资金损失，平台不承担赔偿责任。</div>
+              <div style={{ fontWeight: 700, marginTop: 16, marginBottom: 8, color: '#1A1A1A', fontSize: 15 }}>四、其他</div>
+              <div>1. 平台保留根据监管要求随时调整本协议的权利。</div>
+              <div>2. 本协议的最终解释权归益寿巴渝平台所有。</div>
+            </div>
+            <div className="px-4 pt-3 flex-shrink-0" style={{ paddingBottom: 34, background: 'white', borderTop: '1px solid #F2F2F2' }}>
+              <button onClick={() => { setAgreed(true); setShowAgreement(false); }}
+                className="w-full rounded-full border-0 cursor-pointer font-semibold active:scale-95 transition-transform"
+                style={{ height: 48, background: 'linear-gradient(135deg, #FF6B35 0%, #FF9A56 100%)', color: 'white', fontSize: 16 }}>
+                我已阅读并同意
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────
+// Bank Card Detail Screen (查看银行卡)
+// ─────────────────────────────────────────────
+const BankCardDetailScreen: React.FC<{
+  onBack: () => void;
+  card: BankCard | null;
+  onUnbind: (cardId: number) => void;
+}> = ({ onBack, card, onUnbind }) => {
+  const [showUnbindConfirm, setShowUnbindConfirm] = React.useState(false);
+
+  if (!card) {
+    return (
+      <div className="flex flex-col h-full" style={{ background: '#F2F2F2' }}>
+        <div className="flex items-center px-4" style={{ background: 'white', height: 52, borderBottom: '1px solid #F0F0F0' }}>
+          <button onClick={onBack} className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1" style={{ width: 32 }}>
+            <ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} />
+          </button>
+          <div className="flex-1 text-center" style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>查看银行卡</div>
+          <div style={{ width: 32 }} />
+        </div>
+        <div className="flex-1 flex items-center justify-center" style={{ color: '#999', fontSize: 14 }}>未选择银行卡</div>
+      </div>
+    );
+  }
+
+  const theme = BANK_THEMES[card.bankName] || { bg: 'linear-gradient(135deg,#666 0%,#333 100%)', logo: card.bankName.slice(0, 4) };
+  const fullName = (BANK_LIST.find(b => b.code === card.bankName)?.name) || card.bankName;
+  // 卡面只显示前 6 位 + 10 个 * + 后 4 位
+  const maskedCardNo = (() => {
+    const no = card.cardNo;
+    if (no.length <= 10) return no;
+    return `${no.slice(0, 6)}**********${no.slice(-4)}`;
+  })();
+
+  const handleConfirmUnbind = () => {
+    onUnbind(card.id);
+    setShowUnbindConfirm(false);
+    onBack();
+  };
+
+  return (
+    <div className="flex flex-col h-full relative" style={{ background: '#F2F2F2' }}>
+      {/* 顶部导航栏 */}
+      <div className="flex items-center px-4" style={{ background: 'white', height: 52, borderBottom: '1px solid #F0F0F0' }}>
+        <button onClick={onBack} className="flex items-center justify-center border-0 bg-transparent cursor-pointer p-1" style={{ width: 32 }}>
+          <ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} />
+        </button>
+        <div className="flex-1 text-center" style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A' }}>查看银行卡</div>
+        <div style={{ width: 32 }} />
+      </div>
+
+      {/* 滚动区 */}
+      <div className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+        {/* 红色银行卡卡片 */}
+        <div className="px-4" style={{ paddingTop: 20 }}>
+          <div
+            className="rounded-2xl"
+            style={{
+              background: 'linear-gradient(135deg, #F0443A 0%, #E12921 50%, #C81A12 100%)',
+              padding: '20px 22px',
+              minHeight: 160,
+              color: 'white',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              boxShadow: '0 4px 16px rgba(241,68,58,0.25)',
+            }}>
+            <div className="flex items-center gap-2">
+              <div
+                className="flex items-center justify-center rounded-full"
+                style={{ width: 36, height: 36, border: '1.5px solid rgba(255,255,255,0.85)' }}>
+                <span style={{ fontSize: 18, fontWeight: 700, color: 'white' }}>工</span>
+              </div>
+              <div className="flex flex-col" style={{ marginLeft: 4 }}>
+                <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>{fullName}</span>
+                <span style={{ fontSize: 12, opacity: 0.9, marginTop: 3 }}>储蓄卡</span>
+              </div>
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: 1.5, fontFamily: 'monospace', marginTop: 18, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+              {maskedCardNo}
+            </div>
+          </div>
+        </div>
+
+        {/* 解绑卡片入口 */}
+        <div className="px-4" style={{ paddingTop: 28 }}>
+          <div className="rounded-2xl bg-white" style={{ overflow: 'hidden' }}>
+            <div
+              onClick={() => setShowUnbindConfirm(true)}
+              className="flex items-center px-4 cursor-pointer active:opacity-80"
+              style={{ height: 56 }}>
+              <UnlockOutlined style={{ fontSize: 16, color: '#FF4D4F' }} />
+              <span style={{ flex: 1, fontSize: 16, color: '#1A1A1A', marginLeft: 12 }}>解绑卡片</span>
+              <RightOutlined style={{ fontSize: 12, color: '#CCC' }} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 解绑确认弹窗 */}
+      {showUnbindConfirm && (
+        <div
+          className="absolute inset-0 z-50 flex items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.5)' }}
+          onClick={() => setShowUnbindConfirm(false)}>
+          <div
+            className="bg-white"
+            style={{ width: 280, borderRadius: 16, overflow: 'hidden' }}
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex flex-col items-center" style={{ padding: '24px 20px 16px' }}>
+              <ExclamationCircleOutlined style={{ fontSize: 44, color: '#FF4D4F' }} />
+              <div style={{ fontSize: 17, fontWeight: 700, color: '#1A1A1A', marginTop: 12 }}>确认解绑？</div>
+              <div style={{ fontSize: 13, color: '#666', marginTop: 10, lineHeight: 1.6, textAlign: 'center' }}>
+                解绑后，该账户无法用于益寿巴渝的提现收款
+              </div>
+            </div>
+            <div className="flex" style={{ borderTop: '1px solid #F2F2F2' }}>
+              <button
+                onClick={() => setShowUnbindConfirm(false)}
+                className="flex-1 border-0 cursor-pointer active:opacity-80"
+                style={{ height: 48, background: 'white', color: '#666', fontSize: 15 }}>
+                取消
+              </button>
+              <button
+                onClick={handleConfirmUnbind}
+                className="flex-1 border-0 cursor-pointer active:opacity-80"
+                style={{ height: 48, background: 'white', color: '#FF4D4F', fontSize: 15, fontWeight: 600, borderLeft: '1px solid #F2F2F2' }}>
+                确认解绑
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -11969,10 +12568,9 @@ const ProfileTab: React.FC<{ onNavigate: (screen: AppScreen) => void; setActiveV
 
   // 功能入口配置
   const FUNCTION_ITEMS = [
-    { icon: ShoppingCartOutlined, label: '我的订单', badge: undefined },
-    { icon: GiftOutlined, label: '积分商城', badge: undefined },
-    { icon: WalletOutlined, label: '我的钱包', badge: undefined },
-    { icon: TagOutlined, label: '优惠券', badge: undefined },
+    { icon: GiftOutlined, label: '兑换', desc: '积分好礼', gradient: 'linear-gradient(135deg, #FF6B35 0%, #FF9A62 100%)' },
+    { icon: WalletOutlined, label: '钱包', desc: '余额明细', gradient: 'linear-gradient(135deg, #FF9F1C 0%, #FFC53D 100%)' },
+    { icon: TrophyOutlined, label: '赚积分', desc: '任务领分', gradient: 'linear-gradient(135deg, #FF4D6D 0%, #FF8FA3 100%)' },
   ];
 
   // 内容Tab点击处理 - 所有帖子先进入大屏界面，再通过"查看详情"进入详情页
@@ -12043,70 +12641,32 @@ const ProfileTab: React.FC<{ onNavigate: (screen: AppScreen) => void; setActiveV
         </div>
       </div>
 
-      {/* 功能入口区域 */}
-      <div className="mx-4 mt-3 rounded-2xl overflow-hidden" style={{ background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(10px)' }}>
-        <div className="grid grid-cols-4">
-          {FUNCTION_ITEMS.map((item, idx) => (
-            <button
-              key={item.label}
-              onClick={() => {
-                if (item.label === '我的订单') {
-                  onNavigate('points-records');
-                } else if (item.label === '积分商城') {
-                  if (setMallInitialTab) setMallInitialTab('home');
-                  onNavigate('points-mall');
-                } else if (item.label === '我的钱包') {
-                  onNavigate('my-wallet');
-                } else if (item.label === '优惠券') {
-                  // TODO: 优惠券页面
-                } else if (item.label === '账号设置') {
-                  onNavigate('settings');
-                }
-              }}
-              className="flex flex-col items-center py-4 border-0 cursor-pointer bg-transparent">
-              <div className="flex items-center justify-center rounded-2xl" style={{ width: 44, height: 44, background: PRIMARY_BG }}>
-                <item.icon style={{ fontSize: 20, color: PRIMARY }} />
-              </div>
-              <div className="mt-2" style={{ fontSize: 12, color: '#1A1A1A', fontWeight: 500 }}>{item.label}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 广告宣传卡片 */}
-      <div className="mx-4 mt-3 rounded-2xl overflow-hidden" style={{ background: 'linear-gradient(135deg, #FF6B35 0%, #FF8C5A 50%, #FFB380 100%)' }}>
-        <div className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 text-white">
-              <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>加入我们，开启精彩生活</div>
-              <div style={{ fontSize: 13, opacity: 0.9, lineHeight: 1.6, marginBottom: 12 }}>成为服务商或达人，分享美好生活，获得更多收益</div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => onNavigate('partner-join')}
-                  className="flex items-center justify-center gap-1 rounded-full border-0 cursor-pointer font-semibold"
-                  style={{ height: 36, padding: '0 16px', fontSize: 13, background: 'white', color: '#FF6B35' }}
-                >
-                  <span>成为服务商</span>
-                </button>
-                <button
-                  onClick={() => onNavigate('influencer-join')}
-                  className="flex items-center justify-center gap-1 rounded-full border-0 cursor-pointer font-semibold"
-                  style={{ height: 36, padding: '0 16px', fontSize: 13, background: 'rgba(255,255,255,0.3)', color: 'white' }}
-                >
-                  <span>成为达人</span>
-                </button>
-              </div>
+      {/* 功能入口区域 - 紧凑横排 */}
+      <div className="mx-4 mt-3 flex gap-2.5">
+        {FUNCTION_ITEMS.map((item) => (
+          <button
+            key={item.label}
+            onClick={() => {
+              if (item.label === '兑换') {
+                if (setMallInitialTab) setMallInitialTab('home');
+                onNavigate('points-mall');
+              } else if (item.label === '钱包') {
+                onNavigate('my-wallet');
+              }
+              // 赚积分：页面待开发
+            }}
+            className="flex-1 flex items-center gap-1.5 rounded-xl border-0 cursor-pointer"
+            style={{ background: 'rgba(255,255,255,0.96)', padding: '10px 12px', boxShadow: '0 4px 14px rgba(255,107,53,0.08)', backdropFilter: 'blur(10px)' }}
+          >
+            <div className="flex items-center justify-center rounded-lg flex-shrink-0" style={{ width: 34, height: 34, background: item.gradient, boxShadow: '0 3px 8px rgba(0,0,0,0.08)' }}>
+              <item.icon style={{ fontSize: 18, color: 'white' }} />
             </div>
-            <div className="flex-shrink-0">
-              <img
-                src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=100&h=100&fit=crop"
-                alt="加入我们"
-                className="rounded-xl object-cover"
-                style={{ width: 80, height: 80 }}
-              />
+            <div className="flex flex-col items-start min-w-0">
+              <span style={{ fontSize: 13, color: '#1A1A1A', fontWeight: 600, lineHeight: 1.2 }}>{item.label}</span>
+              <span style={{ fontSize: 10, color: '#9B9B9B', lineHeight: 1.2, marginTop: 2 }}>{item.desc}</span>
             </div>
-          </div>
-        </div>
+          </button>
+        ))}
       </div>
 
       {/* 内容Tab区域 */}
@@ -13781,73 +14341,6 @@ const MedicationDetailScreen: React.FC<{
 
 
 // ─────────────────────────────────────────────
-// ── COMMUNITY DETAIL SCREEN ─────────────────
-// ─────────────────────────────────────────────
-const CommunityDetailScreen: React.FC<{ categoryId: string; onBack: () => void }> = ({ categoryId, onBack }) => {
-  const cat = COMMUNITY_CATEGORIES.find(c => c.id === categoryId);
-  const contents = COMMUNITY_CONTENTS.filter(c => c.categoryId === categoryId);
-  if (!cat) return null;
-  return (
-    <div className="flex flex-col flex-1" style={{ background: PAGE_BG, position: 'relative' }}>
-      <div className="flex items-center gap-2 px-4" style={{ background: 'white', height: 54, borderBottom: '1px solid #F0F0F0', position: 'relative' }}>
-        <button onClick={onBack} className="flex items-center justify-center rounded-xl border-0 bg-transparent cursor-pointer p-1">
-          <ArrowLeftOutlined style={{ fontSize: 20, color: '#1A1A1A' }} />
-        </button>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-          <span style={{ fontSize: 18, marginRight: 6 }}>{cat.icon}</span>
-          <span style={{ fontSize: 17, fontWeight: 700 }}>{cat.name}</span>
-        </div>
-      </div>
-      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24">
-        <div className="flex flex-col gap-3">
-          {contents.map(content => (
-            <div key={content.id} className="rounded-2xl overflow-hidden bg-white cursor-pointer active:scale-95 transition-transform">
-              <div className="relative">
-                <img src={content.cover} alt={content.title} className="w-full object-cover" style={{ height: 200 }} />
-                {content.type === 'video' && (
-                  <>
-                    <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.25)' }}>
-                      <PlayCircleFilled style={{ fontSize: 48, color: 'white' }} />
-                    </div>
-                    {content.duration && (
-                      <div className="absolute bottom-2 right-2 rounded px-1.5 py-0.5 text-white" style={{ fontSize: 11, background: 'rgba(0,0,0,0.6)' }}>
-                        {content.duration}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-              <div className="p-3">
-                <div style={{ fontSize: 15, fontWeight: 600, color: '#1A1A1A', lineHeight: 1.4, marginBottom: 8 }}>
-                  {content.title}
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center justify-center rounded-full text-white font-bold" style={{ width: 28, height: 28, background: PRIMARY, fontSize: 12 }}>
-                      {content.authorAvatar}
-                    </div>
-                    <span style={{ fontSize: 13, color: '#666' }}>{content.author}</span>
-                  </div>
-                  <div className="flex items-center gap-3" style={{ fontSize: 12, color: '#999' }}>
-                    <span className="flex items-center gap-1">
-                      {content.type === 'video' ? <PlayCircleOutlined style={{ fontSize: 14 }} /> : <EyeOutlined style={{ fontSize: 14 }} />}
-                      {content.views.toLocaleString()}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <LikeOutlined style={{ fontSize: 14 }} />
-                      {content.likes.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const Component: React.FC = () => {
 
 // ─────────────────────────────────────────────
@@ -13855,10 +14348,14 @@ const Component: React.FC = () => {
 // ─────────────────────────────────────────────
   const [screen, setScreen] = useState<AppScreen>('login');
   const [loginMode, setLoginMode] = useState<LoginMode>('main');
+  const [registerFrom, setRegisterFrom] = useState<LoginMode>('main'); // 记录进入注册页的来源页面
   const [activeTab, setActiveTab] = useState<TabId>('bayu');
-  const [userPoints, setUserPoints] = useState(1280); // 用户积分（提升至App级别，供积分商城使用）  const [medications, setMedications] = useState<Medication[]>(MOCK_MEDICATIONS);
+  const [userPoints, setUserPoints] = useState(1280); // 用户积分（提升至App级别，供积分商城使用）
+  const [medications, setMedications] = useState<Medication[]>(MOCK_MEDICATIONS);
   const [medRecords, setMedRecords] = useState<DailyMedicationRecord[]>(MOCK_MED_RECORDS);
   const [editMedication, setEditMedication] = useState<Medication | undefined>(undefined);
+  const [bankCards, setBankCards] = useState<BankCard[]>([]);
+  const [activeBankCard, setActiveBankCard] = useState<BankCard | null>(null);
   const [activeChatId, setActiveChatId] = useState<number | null>(null);
   const [serviceFilter, setServiceFilter] = useState<FilterTab>('all');
   const [bookingTarget, setBookingTarget] = useState<Restaurant | null>(null);
@@ -13885,6 +14382,7 @@ const Component: React.FC = () => {
   const [yishouSubTab, setYishouSubTab] = useState<BayuSubTab>('follow');
   const [savedYishouSubTab, setSavedYishouSubTab] = useState<BayuSubTab>('follow');
   const [showShare, setShowShare] = useState(false);
+  const [showCreateSheet, setShowCreateSheet] = useState(false);
   const [followedCircles, setFollowedCircles] = useState<string[]>(CIRCLES.map(c => c.name));
   const [showMsgPlusMenu, setShowMsgPlusMenu] = useState(false);
   const [mallReturnTab, setMallReturnTab] = useState<'home' | 'category' | 'cart' | 'mine' | null>(null);
@@ -13955,13 +14453,10 @@ const Component: React.FC = () => {
   const [pindanOrderFilter, setPindanOrderFilter] = useState<'all' | 'pending' | 'paid' | 'shipped' | 'completed' | 'cancelled'>('all');
   const [showPindanPay, setShowPindanPay] = useState(false);
   const [pindanPaySuccess, setPindanPaySuccess] = useState(false);
-  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
-  const [welcomeModalShown, setWelcomeModalShown] = useState(false);
   const [selectedTransport, setSelectedTransport] = useState<string>('medical');
   const [activityEnrolled, setActivityEnrolled] = useState<number[]>([]);
   const [activeActivity, setActiveActivity] = useState<LocalActivity | null>(null);
-  const [activeCommunityCategoryId, setActiveCommunityCategoryId] = useState<string>('');
-  const [pendingCommunityTopic, setPendingCommunityTopic] = useState<string>(''); // 社区卡片的"去发布"要预填的话题
+  const [activeLiveRoom, setActiveLiveRoom] = useState<LiveRoom | null>(null);
   const [activityPublishedCount, setActivityPublishedCount] = useState<Record<number, number>>({});
   const [publishSourceActivityId, setPublishSourceActivityId] = useState<number | null>(null);
   const [showPublishSuccess, setShowPublishSuccess] = useState(false);
@@ -13970,6 +14465,7 @@ const Component: React.FC = () => {
   const [redeemedGoods, setRedeemedGoods] = useState<PointsGoods | null>(null);
   const [mallInitialTab, setMallInitialTab] = useState<'home' | 'mine'>('home'); // 控制积分商城打开时的默认Tab
   const [selectedOrderRecord, setSelectedOrderRecord] = useState<PointsRecord | null>(null); // 当前查看的订单详情
+  const [pointsRecords, setPointsRecords] = useState<PointsRecord[]>(POINTS_RECORDS); // 积分兑换记录（取消订单后状态需同步）
   // 新增便民服务相关状态
   const [yanglaoFilter, setYanglaoFilter] = useState<'all' | 'nearby' | 'rating'>('all');
   const [ganchangTab, setGanchangTab] = useState<'today' | 'tomorrow' | 'calendar'>('today');
@@ -13988,14 +14484,6 @@ const Component: React.FC = () => {
       chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
     }
   }, [screen, chatMessages]);
-
-  // 首次进入益寿页面时弹出提醒
-  useEffect(() => {
-    if (screen === 'main' && activeTab === 'yishou' && !welcomeModalShown) {
-      setShowWelcomeModal(true);
-      setWelcomeModalShown(true);
-    }
-  }, [screen, activeTab]);
 
   const pushScreen = (next: AppScreen) => {
     if (screen === 'main') {
@@ -14041,8 +14529,15 @@ const Component: React.FC = () => {
     setActiveMyDetailId(userId);
     pushScreen('my-detail');
   };
+  // 登录页内部跳转：进入注册页时记录来源，便于返回上一级
+  const navigateLogin = (mode: LoginMode) => {
+    if (mode === 'register') setRegisterFrom(loginMode);
+    setLoginMode(mode);
+  };
   const handleLogout = () => {
     setNavStack([]);
+    setLoginMode('main');   // 退出登录后回到登录首页，而不是上次停留的注册/短信登录页
+    setRegisterFrom('main');
     setScreen('login');
   };
   const goBack = useCallback(() => {
@@ -14071,7 +14566,7 @@ const Component: React.FC = () => {
       setPublishSourceActivityId(null);
       setNavStack(prev => {
         const newStack = [...prev];
-        while (newStack.length > 0 && (newStack[newStack.length - 1] === 'create-select' || newStack[newStack.length - 1] === 'create-image' || newStack[newStack.length - 1] === 'create-video')) {
+        while (newStack.length > 0 && (newStack[newStack.length - 1] === 'create-image' || newStack[newStack.length - 1] === 'create-video')) {
           newStack.pop();
         }
         if (newStack.length > 0 && newStack[newStack.length - 1] === 'activity-detail') {
@@ -14126,20 +14621,20 @@ const Component: React.FC = () => {
           {/* ── LOGIN SCREEN ── */}
           {screen === 'login' && (
             <div className="flex flex-col flex-1 overflow-y-auto" style={{ background: LOGIN_BG }}>
-              {loginMode === 'main' && <MainLoginScreen onNavigate={setLoginMode} onLoginSuccess={goMain} />}
-              {loginMode === 'phone-sms' && <PhoneSMSScreen onBack={() => setLoginMode('main')} onLoginSuccess={goMain} onSwitchToPassword={() => setLoginMode('password')} />}
-              {loginMode === 'password' && <PasswordScreen onBack={() => setLoginMode('main')} onLoginSuccess={goMain} onSwitchToSMS={() => setLoginMode('phone-sms')} />}
-              {loginMode === 'register' && <RegisterScreen onBack={() => setLoginMode('main')} onRegisterSuccess={goMain} />}
+              {loginMode === 'main' && <MainLoginScreen onNavigate={navigateLogin} onLoginSuccess={goMain} />}
+              {loginMode === 'phone-sms' && <PhoneSMSScreen onBack={() => setLoginMode('main')} onLoginSuccess={goMain} onSwitchToPassword={() => setLoginMode('password')} onGoRegister={() => navigateLogin('register')} />}
+              {loginMode === 'password' && <PasswordScreen onBack={() => setLoginMode('main')} onLoginSuccess={goMain} onSwitchToSMS={() => setLoginMode('phone-sms')} onGoRegister={() => navigateLogin('register')} />}
+              {loginMode === 'register' && <RegisterScreen onBack={() => setLoginMode(registerFrom)} onRegisterSuccess={goMain} />}
             </div>
           )}
 
           {/* ── MAIN APP ── */}
           {screen === 'main' && (
             <>
-              {/* 巴渝Tab时隐藏顶部标题栏，子Tab直接放在顶部 */}
-              {activeTab !== 'bayu' && (
-                <div className="flex items-center justify-between px-5 flex-shrink-0" style={{ background: activeTab === 'profile' ? 'transparent' : 'white', height: activeTab === 'profile' ? 0 : 52, borderBottom: activeTab === 'profile' ? 'none' : '1px solid #F0F0F0' }}>
-                  {activeTab !== 'profile' && <span style={{ fontSize: 20, fontWeight: 800, color: PRIMARY }}>{TAB_TITLES[activeTab]}</span>}
+              {/* 巴渝/益寿Tab时隐藏顶部标题栏，子Tab直接放在顶部 */}
+              {activeTab !== 'bayu' && activeTab !== 'yishou' && (
+                <div className="flex items-center justify-end px-5 flex-shrink-0" style={{ position: 'relative', background: activeTab === 'profile' ? 'transparent' : 'white', height: activeTab === 'profile' ? 0 : 52, borderBottom: activeTab === 'profile' ? 'none' : '1px solid #F0F0F0' }}>
+                  {activeTab !== 'profile' && <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', fontSize: 20, fontWeight: 800, color: PRIMARY }}>{TAB_TITLES[activeTab]}</span>}
                   {activeTab === 'messages' ? (
                   <div className="flex items-center gap-3 relative">
                     <button className="border-0 bg-transparent cursor-pointer p-1">
@@ -14164,11 +14659,7 @@ const Component: React.FC = () => {
                     )}
                   </div>
                 ) : activeTab === 'yishou' ? (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl" style={{ background: 'linear-gradient(135deg, #FFF4EF, #FFE8D6)', border: '1px solid rgba(255,107,53,0.2)' }}>
-                    <StarFilled style={{ fontSize: 15, color: '#FF6B35' }} />
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#FF6B35' }}>1,280</span>
-                    <span style={{ fontSize: 11, color: '#FF9A56', fontWeight: 500 }}>积分</span>
-                  </div>
+                  <div style={{ width: 32 }} />
                 ) : activeTab === 'profile' ? (
                   <div style={{ width: 32 }} />
                 ) : (
@@ -14186,8 +14677,8 @@ const Component: React.FC = () => {
               </div>
               )}
               <div className="flex-1 overflow-y-auto" style={{ background: activeTab === 'profile' ? 'transparent' : (activeTab === 'yishou' && (yishouSubTab === 'follow' || yishouSubTab === 'plaza')) ? '#000' : PAGE_BG, position: 'relative' }}>
-                {activeTab === 'bayu' && <BayuTab onOpenPost={openPost} onOpenVideo={openVideo} onOpenComment={openComment} onOpenCircle={openCircle} onOpenUserProfile={openUserProfile} onCreatePost={() => pushScreen('create-select')} onCreateCommunityVideo={(categoryName) => { setPendingCommunityTopic(categoryName ? '#' + categoryName : ''); pushScreen('create-video'); }} onDiscoverCircles={() => pushScreen('circle-discover')} onNavigate={pushScreen} followedCircles={followedCircles} onFollow={(name) => setFollowedCircles(prev => [...prev, name])} onUnfollow={(name) => setFollowedCircles(prev => prev.filter(n => n !== name))} yishouSubTab={yishouSubTab} setYishouSubTab={setYishouSubTab} onShare={onShare} userPoints={userPoints} onSetUserPoints={setUserPoints} setActiveCommunityCategoryId={setActiveCommunityCategoryId} />}
-                {activeTab === 'yishou' && <YishouTab onOpenService={openService} onOpenHealth={openHealth} onNavigate={pushScreen} onOpenActivity={(activity) => { setActiveActivity(activity); pushScreen('activity-detail'); }} />}
+                {activeTab === 'bayu' && <BayuTab onOpenPost={openPost} onOpenVideo={openVideo} onOpenComment={openComment} onOpenCircle={openCircle} onOpenUserProfile={openUserProfile} onCreatePost={() => setShowCreateSheet(true)} onDiscoverCircles={() => pushScreen('circle-discover')} onNavigate={pushScreen} onOpenLiveRoom={(room) => { setActiveLiveRoom(room); pushScreen('live-room'); }} followedCircles={followedCircles} onFollow={(name) => setFollowedCircles(prev => [...prev, name])} onUnfollow={(name) => setFollowedCircles(prev => prev.filter(n => n !== name))} yishouSubTab={yishouSubTab} setYishouSubTab={setYishouSubTab} onShare={onShare} userPoints={userPoints} onSetUserPoints={setUserPoints} />}
+                {activeTab === 'yishou' && <YishouTab onNavigate={pushScreen} onOpenVideo={(post) => openVideo(post, YISHOU_VIDEOS)} />}
                 {activeTab === 'messages' && <MessagesTab onOpenChat={openChat} onOpenContacts={() => pushScreen('contacts')} onOpenNotifyLikes={() => pushScreen('notify-likes')} onOpenNotifyThumbs={() => pushScreen('notify-thumbs')} onOpenNotifyComments={() => pushScreen('notify-comments')} onOpenNotifyFans={() => pushScreen('notify-fans')} />}
                 {activeTab === 'profile' && <ProfileTab onNavigate={pushScreen} setActiveVideoPool={setActiveVideoPool} setProfileVideoStartId={setProfileVideoStartId} setActivePost={setActivePost} setMallInitialTab={setMallInitialTab} />}
               </div>
@@ -14222,7 +14713,7 @@ const Component: React.FC = () => {
                     zIndex: 1,
                   }} />
                   {/* 渐变红色按钮 */}
-                  <button onClick={() => pushScreen('create-select')}
+                  <button onClick={() => setShowCreateSheet(true)}
                     className="flex items-center justify-center border-0 bg-transparent cursor-pointer"
                     style={{
                       width: 48, height: 48,
@@ -14307,48 +14798,6 @@ const Component: React.FC = () => {
                 </div>
               )}
 
-              {/* ── 今日提醒弹窗 ── */}
-              {showWelcomeModal && (
-                <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                  onClick={() => setShowWelcomeModal(false)}>
-                  <div style={{ background: 'white', borderRadius: 24, width: 320, overflow: 'hidden', boxShadow: '0 8px 40px rgba(0,0,0,0.18)' }}
-                    onClick={e => e.stopPropagation()}>
-                    {/* 弹窗头部 */}
-                    <div style={{ background: 'linear-gradient(135deg, #FF6B35 0%, #FF9A56 100%)', padding: '20px 20px 16px' }}>
-                      <div style={{ fontSize: 18, fontWeight: 700, color: 'white', marginBottom: 4 }}>今日提醒</div>
-                      <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)' }}>张大爷，以下是您今天的安排</div>
-                    </div>
-                    {/* 提醒列表 */}
-                    <div style={{ padding: '16px 20px' }}>
-                      <div className="flex items-center gap-3 py-3" style={{ borderBottom: '1px solid #F5F5F5' }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 12, background: '#E6F4FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <ClockCircleOutlined style={{ fontSize: 20, color: '#1677FF' }} />
-                        </div>
-                        <div>
-                          <div style={{ fontSize: 15, fontWeight: 600, color: '#1A1A1A' }}>用药提醒</div>
-                          <div style={{ fontSize: 13, color: '#888', marginTop: 2 }}>今日 09:30 服用降压药</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 py-3">
-                        <div style={{ width: 40, height: 40, borderRadius: 12, background: '#FFF4EF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <CalendarOutlined style={{ fontSize: 20, color: '#FF6B35' }} />
-                        </div>
-                        <div>
-                          <div style={{ fontSize: 15, fontWeight: 600, color: '#1A1A1A' }}>活动安排</div>
-                          <div style={{ fontSize: 13, color: '#888', marginTop: 2 }}>今日 14:00 太极拳练习</div>
-                        </div>
-                      </div>
-                    </div>
-                    {/* 关闭按钮 */}
-                    <div style={{ padding: '0 20px 20px' }}>
-                      <button onClick={() => setShowWelcomeModal(false)}
-                        style={{ width: '100%', height: 46, borderRadius: 14, background: 'linear-gradient(135deg, #FF6B35, #FF9A56)', border: 'none', color: 'white', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}>
-                        我知道了
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
             </>
           )}
 
@@ -15648,7 +16097,7 @@ const Component: React.FC = () => {
                                 if (enrolled) {
                                   setActiveActivity(act);
                                   setPublishSourceActivityId(act.id);
-                                  pushScreen('create-select');
+                                  setShowCreateSheet(true);
                                 } else {
                                   setActiveActivity(act);
                                   pushScreen('activity-detail');
@@ -15957,7 +16406,7 @@ const Component: React.FC = () => {
               enrolled={activityEnrolled.includes(activeActivity.id)}
               onEnroll={() => setActivityEnrolled(prev => [...prev, activeActivity.id])}
               onBack={goBack}
-              onPublishWork={() => { setPublishSourceActivityId(activeActivity.id); pushScreen('create-select'); }}
+              onPublishWork={() => { setPublishSourceActivityId(activeActivity.id); setShowCreateSheet(true); }}
               publishedCount={activityPublishedCount[activeActivity.id] || 0}
             />
           )}
@@ -15970,13 +16419,6 @@ const Component: React.FC = () => {
             />
           )}
 
-          {/* ── COMMUNITY DETAIL SCREEN ── */}
-          {screen === 'community-detail' && activeCommunityCategoryId && (
-            <CommunityDetailScreen
-              categoryId={activeCommunityCategoryId}
-              onBack={goBack}
-            />
-          )}
 
           {/* ── PARTNER JOIN SCREEN ── */}
           {screen === 'partner-join' && (
@@ -16100,6 +16542,20 @@ const Component: React.FC = () => {
 
           {/* ── PERPETUAL CALENDAR SCREEN ── */}
           {screen === 'calendar-perpetual' && <PerpetualCalendarScreen onBack={goBack} />}
+
+          {/* ── 开始直播（开播前设置）── */}
+          {screen === 'live-start' && (
+            <LiveStartScreen onBack={goBack} />
+          )}
+
+          {/* ── 益寿直播 ── */}
+          {screen === 'live-home' && (
+            <LiveHomeScreen
+              onBack={goBack}
+              onOpenRoom={(room) => { setActiveLiveRoom(room); pushScreen('live-room'); }}
+            />
+          )}
+          {screen === 'live-room' && activeLiveRoom && <LiveRoomScreen room={activeLiveRoom} onBack={goBack} />}
 
           {/* ── CHAT SCREEN ── */}
           {screen === 'chat' && (
@@ -16226,12 +16682,24 @@ const Component: React.FC = () => {
 
           {/* ── POINTS RECORDS SCREEN ── */}
           {screen === 'points-records' && (
-            <PointsRecordsScreen onBack={goBack} onViewDetail={(record) => { setSelectedOrderRecord(record); pushScreen('order-detail'); }} />
+            <PointsRecordsScreen records={pointsRecords} onBack={goBack} onViewDetail={(record) => { setSelectedOrderRecord(record); pushScreen('order-detail'); }} />
           )}
 
           {/* ── ORDER DETAIL SCREEN ── */}
           {screen === 'order-detail' && selectedOrderRecord && (
-            <OrderDetailScreen record={selectedOrderRecord} onBack={goBack} onNavigate={pushScreen} onOpenGoodsDetail={(goods) => { setActivePointsGoods(goods); pushScreen('points-detail'); }} />
+            <OrderDetailScreen
+              record={selectedOrderRecord}
+              onBack={goBack}
+              onNavigate={pushScreen}
+              onOpenGoodsDetail={(goods) => { setActivePointsGoods(goods); pushScreen('points-detail'); }}
+              onCancelOrder={() => {
+                const orderId = selectedOrderRecord.id;
+                // 列表中的订单同步改为已取消，返回记录页可见
+                setPointsRecords(prev => prev.map(r => (r.id === orderId ? { ...r, status: '已取消' as const } : r)));
+                // 当前详情页数据同步更新，立即切换为已取消状态
+                setSelectedOrderRecord(prev => (prev ? { ...prev, status: '已取消' } : prev));
+              }}
+            />
           )}
 
           {/* ── MALL FAVORITES SCREEN ── */}
@@ -16267,6 +16735,40 @@ const Component: React.FC = () => {
           {/* ── MY WALLET SCREEN ── */}
           {screen === 'my-wallet' && (
             <MyWalletScreen onBack={goBack} onNavigate={pushScreen} setMallInitialTab={setMallInitialTab} />
+          )}
+
+          {/* ── PAYMENT SETTINGS SCREEN ── */}
+          {screen === 'payment-settings' && (
+            <PaymentSettingsScreen
+              onBack={goBack}
+              onNavigate={pushScreen}
+              bankCards={bankCards}
+              onSaveCards={setBankCards}
+              onOpenCard={(card) => { setActiveBankCard(card); pushScreen('bank-card-detail'); }}
+            />
+          )}
+
+          {/* ── ADD BANK CARD SCREEN ── */}
+          {screen === 'add-bank-card' && (
+            <AddBankCardScreen
+              onBack={goBack}
+              onSave={(card) => {
+                setBankCards(prev => [...prev, card]);
+                goBack();
+              }}
+            />
+          )}
+
+          {/* ── BANK CARD DETAIL SCREEN ── */}
+          {screen === 'bank-card-detail' && (
+            <BankCardDetailScreen
+              onBack={goBack}
+              card={activeBankCard}
+              onUnbind={(cardId) => {
+                if (cardId === -1) return; // 预置卡不解绑
+                setBankCards(prev => prev.filter(c => c.id !== cardId));
+              }}
+            />
           )}
 
           {/* ── MY ASSETS SCREEN ── */}
@@ -16416,18 +16918,21 @@ const Component: React.FC = () => {
           )}
 
           {/* ── CREATE POST SCREENS ── */}
-          {screen === 'create-select' && (
-            <CreatePostSelectScreen
-              onBack={goBack}
-              onSelectImage={() => pushScreen('create-image')}
-              onSelectVideo={() => pushScreen('create-video')}
-            />
-          )}
           {screen === 'create-image' && (
             <CreateImagePostScreen onBack={goBack} onPublish={handlePublishSuccess} />
           )}
           {screen === 'create-video' && (
-            <CreateVideoPostScreen onBack={goBack} onPublish={handlePublishSuccess} defaultTopic={pendingCommunityTopic} />
+            <CreateVideoPostScreen onBack={goBack} onPublish={handlePublishSuccess} />
+          )}
+
+          {/* 发布底部弹窗（手机框架内） */}
+          {showCreateSheet && (
+            <CreatePostSheet
+              onClose={() => setShowCreateSheet(false)}
+              onSelectVideo={() => { setShowCreateSheet(false); pushScreen('create-video'); }}
+              onSelectText={() => { setShowCreateSheet(false); pushScreen('create-image'); }}
+              onSelectLive={() => { setShowCreateSheet(false); pushScreen('live-start'); }}
+            />
           )}
 
         </div>
@@ -16559,6 +17064,7 @@ const Component: React.FC = () => {
             </div>
           )}
       </div>
+      <AnnotationViewer source={annotationSourceDocument as unknown as AnnotationSourceDocument} />
     </ConfigProvider>
   );
 };

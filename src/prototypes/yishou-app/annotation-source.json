@@ -1,0 +1,86 @@
+{
+  "documentVersion": 1,
+  "format": "axhub-annotation-source",
+  "data": {
+    "version": 2,
+    "prototypeName": "yishou-app",
+    "pageId": "main",
+    "nodes": [
+      {
+        "id": "bayu-top-menu",
+        "index": 1,
+        "title": "整体页面说明",
+        "locator": {
+          "selectors": [
+            "[data-annotation-id=\"bayu-top-menu\"]"
+          ],
+          "fingerprint": "div|data-annotation-id=bayu-top-menu",
+          "path": []
+        },
+        "aiPrompt": "整体页面说明：巴渝页面顶部为 4 个 tab 菜单；益寿页面为瀑布流视频，点击后可查看并继续刷视频；消息页面不变；我的页面功能入口为兑换、钱包、赚积分。",
+        "annotationText": "",
+        "hasMarkdown": true,
+        "color": "#F5222D",
+        "images": [],
+        "createdAt": 1788998400000,
+        "updatedAt": 1788998400000
+      },
+      {
+        "id": "annotation-2",
+        "index": 2,
+        "locator": {
+          "selectors": [
+            "div > div > div > div:nth-of-type(2) > div > div:nth-of-type(5) > button:nth-of-type(1)"
+          ],
+          "fingerprint": "button",
+          "path": [
+            {
+              "tag": "div",
+              "index": 0
+            },
+            {
+              "tag": "div",
+              "index": 0
+            },
+            {
+              "tag": "div",
+              "index": 0
+            },
+            {
+              "tag": "div",
+              "index": 1
+            },
+            {
+              "tag": "div",
+              "index": 0
+            },
+            {
+              "tag": "div",
+              "index": 4
+            },
+            {
+              "tag": "button",
+              "index": 0
+            }
+          ]
+        },
+        "aiPrompt": "",
+        "annotationText": "",
+        "hasMarkdown": true,
+        "color": "#1677FF",
+        "images": [],
+        "createdAt": 1793602467816,
+        "updatedAt": 1793602467816
+      }
+    ],
+    "updatedAt": 1793602467816
+  },
+  "markdownMap": {
+    "bayu-top-menu": "1. 巴渝页面顶部为 4 个 tab 菜单\n2. 益寿页面为瀑布流视频，点击后可以进行查看，如果是视频支持继续刷视频\n3. 消息页面不变\n4. 我的页面功能入口为：兑换（原积分商城）、钱包、赚积分（留位置，暂无）",
+    "annotation-2": "新增微信接入，点击后下一步需要绑定手机和注册"
+  },
+  "assetMap": {},
+  "directory": {
+    "nodes": []
+  }
+}

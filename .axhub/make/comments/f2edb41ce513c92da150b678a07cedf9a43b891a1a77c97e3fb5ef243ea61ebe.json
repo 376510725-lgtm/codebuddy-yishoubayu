@@ -8,13 +8,16 @@
   },
   "comments": [
     {
-      "label": "span(\"0.00\")",
+      "label": "div(\"推荐熟人直播圈子\")",
       "locator": {
         "selectors": [
-          "body > div > div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div > span:nth-of-type(2)",
-          "#root div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div > span:nth-of-type(2)"
+          ".px-2",
+          ".flex.px-2",
+          ".items-end.px-2",
+          ".flex.items-end.px-2",
+          "body > div > div > div > div:nth-of-type(2) > div > div:nth-of-type(1)"
         ],
-        "fingerprint": "span|text=0.00",
+        "fingerprint": "div|class=flex.items-end.px-2.flex-shrink-0|text=推荐熟人直播圈子",
         "path": [
           0,
           1,
@@ -22,78 +25,25 @@
           0,
           0,
           1,
-          1,
-          0,
-          1,
-          0,
-          1
-        ]
-      },
-      "skillIds": [
-        "prototype-annotation"
-      ],
-      "marker": {
-        "clientX": 877,
-        "clientY": 200,
-        "documentX": 877,
-        "documentY": 237,
-        "xPercent": 45.677083333333336,
-        "y": 237,
-        "isFixed": false,
-        "offsetX": 55,
-        "offsetY": 23,
-        "dirtySince": 1786586526919
-      },
-      "id": "ee25fddd-cfe4-4669-b002-9d11743226b8",
-      "state": "idle",
-      "comment": "我的资产=所有的现金总和",
-      "pageScope": "/prototypes/yishou-app",
-      "provider": null,
-      "requestId": null,
-      "sessionId": null,
-      "updatedAt": null,
-      "message": null,
-      "code": null
-    },
-    {
-      "label": "span(\"我的资产\")",
-      "locator": {
-        "selectors": [
-          "body > div > div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
-          "#root div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)"
-        ],
-        "fingerprint": "span|text=我的资产",
-        "path": [
-          0,
-          1,
-          0,
-          0,
-          0,
-          1,
-          1,
-          0,
           0,
           0
         ]
       },
-      "skillIds": [
-        "prototype-annotation"
-      ],
       "marker": {
-        "clientX": 851,
-        "clientY": 148,
-        "documentX": 851,
-        "documentY": 185,
-        "xPercent": 44.322916666666664,
-        "y": 185,
+        "clientX": 840,
+        "clientY": 103,
+        "documentX": 840,
+        "documentY": 103,
+        "xPercent": 50,
+        "y": 103,
         "isFixed": false,
-        "offsetX": 41,
-        "offsetY": 12,
-        "dirtySince": 1786586451890
+        "offsetX": 186,
+        "offsetY": 18,
+        "dirtySince": 1789006269096
       },
-      "id": "303bc889-feb5-4b4a-b8b0-147e26c3707f",
+      "id": "5a79e7c7-de88-40f7-9a90-bfc926298f86",
       "state": "idle",
-      "comment": "我的资产",
+      "comment": "顶部菜单更改",
       "pageScope": "/prototypes/yishou-app",
       "provider": null,
       "requestId": null,

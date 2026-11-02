@@ -1,18 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2026-08-04T01:49:27.097Z",
+  "updatedAt": "2026-09-09T06:25:08.853Z",
   "prototypes": [
     {
       "id": "item-prototypes-management",
       "kind": "item",
       "title": "management",
       "itemKey": "prototypes/management"
-    },
-    {
-      "id": "item-prototypes-service-app",
-      "kind": "item",
-      "title": "service app",
-      "itemKey": "prototypes/service-app"
     },
     {
       "id": "item:prototypes:yishou-app",

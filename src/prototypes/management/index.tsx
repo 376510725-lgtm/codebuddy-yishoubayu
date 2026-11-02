@@ -563,29 +563,29 @@ const TAG_CATEGORIES = [
 
 const TAGS = [
   // 用户标签 - 活跃度
-  { id: 't1', categoryId: 'user-activity', name: '活跃用户', color: '#52c41a', targetType: 'user', sort: 1, status: 'active', usageCount: 128, createTime: '2025-06-01' },
-  { id: 't2', categoryId: 'user-activity', name: '普通用户', color: '#1890ff', targetType: 'user', sort: 2, status: 'active', usageCount: 456, createTime: '2025-06-01' },
-  { id: 't3', categoryId: 'user-activity', name: '潜沉用户', color: '#8c8c8c', targetType: 'user', sort: 3, status: 'active', usageCount: 89, createTime: '2025-06-01' },
+  { id: 't1', categoryId: 'user-activity', name: '活跃用户', color: '#52c41a', targetType: 'user', sort: 1, status: 'active', usageCount: 128, score: 30, createTime: '2025-06-01' },
+  { id: 't2', categoryId: 'user-activity', name: '普通用户', color: '#1890ff', targetType: 'user', sort: 2, status: 'active', usageCount: 456, score: 10, createTime: '2025-06-01' },
+  { id: 't3', categoryId: 'user-activity', name: '潜沉用户', color: '#8c8c8c', targetType: 'user', sort: 3, status: 'active', usageCount: 89, score: 0, createTime: '2025-06-01' },
   // 用户标签 - 兴趣偏好
-  { id: 't4', categoryId: 'user-interest', name: '养生达人', color: '#52c41a', targetType: 'user', sort: 1, status: 'active', usageCount: 67, createTime: '2025-07-01' },
-  { id: 't5', categoryId: 'user-interest', name: '书法爱好者', color: '#1890ff', targetType: 'user', sort: 2, status: 'active', usageCount: 42, createTime: '2025-07-01' },
-  { id: 't6', categoryId: 'user-interest', name: '太极爱好者', color: '#722ed1', targetType: 'user', sort: 3, status: 'active', usageCount: 56, createTime: '2025-07-01' },
-  { id: 't7', categoryId: 'user-interest', name: '舞蹈爱好者', color: '#eb2f96', targetType: 'user', sort: 4, status: 'active', usageCount: 34, createTime: '2025-07-01' },
-  { id: 't8', categoryId: 'user-interest', name: '钓鱼爱好者', color: '#13c2c2', targetType: 'user', sort: 5, status: 'active', usageCount: 21, createTime: '2025-08-01' },
+  { id: 't4', categoryId: 'user-interest', name: '养生达人', color: '#52c41a', targetType: 'user', sort: 1, status: 'active', usageCount: 67, score: 20, createTime: '2025-07-01' },
+  { id: 't5', categoryId: 'user-interest', name: '书法爱好者', color: '#1890ff', targetType: 'user', sort: 2, status: 'active', usageCount: 42, score: 20, createTime: '2025-07-01' },
+  { id: 't6', categoryId: 'user-interest', name: '太极爱好者', color: '#722ed1', targetType: 'user', sort: 3, status: 'active', usageCount: 56, score: 20, createTime: '2025-07-01' },
+  { id: 't7', categoryId: 'user-interest', name: '舞蹈爱好者', color: '#eb2f96', targetType: 'user', sort: 4, status: 'active', usageCount: 34, score: 20, createTime: '2025-07-01' },
+  { id: 't8', categoryId: 'user-interest', name: '钓鱼爱好者', color: '#13c2c2', targetType: 'user', sort: 5, status: 'active', usageCount: 21, score: 20, createTime: '2025-08-01' },
   // 用户标签 - 身份特征
-  { id: 't9', categoryId: 'user-identity', name: '退休教师', color: '#fa8c16', targetType: 'user', sort: 1, status: 'active', usageCount: 18, createTime: '2025-08-01' },
-  { id: 't10', categoryId: 'user-identity', name: '社区骨干', color: '#13c2c2', targetType: 'user', sort: 2, status: 'active', usageCount: 23, createTime: '2025-08-01' },
-  { id: 't11', categoryId: 'user-identity', name: '舞蹈队队长', color: '#eb2f96', targetType: 'user', sort: 3, status: 'active', usageCount: 8, createTime: '2025-09-01' },
+  { id: 't9', categoryId: 'user-identity', name: '退休教师', color: '#fa8c16', targetType: 'user', sort: 1, status: 'active', usageCount: 18, score: 25, createTime: '2025-08-01' },
+  { id: 't10', categoryId: 'user-identity', name: '社区骨干', color: '#13c2c2', targetType: 'user', sort: 2, status: 'active', usageCount: 23, score: 30, createTime: '2025-08-01' },
+  { id: 't11', categoryId: 'user-identity', name: '舞蹈队队长', color: '#eb2f96', targetType: 'user', sort: 3, status: 'active', usageCount: 8, score: 35, createTime: '2025-09-01' },
   // 用户标签 - 风险标签
-  { id: 't12', categoryId: 'user-risk', name: '疑似营销', color: '#f5222d', targetType: 'user', sort: 1, status: 'active', usageCount: 5, createTime: '2025-09-01' },
-  { id: 't13', categoryId: 'user-risk', name: '需关注', color: '#faad14', targetType: 'user', sort: 2, status: 'active', usageCount: 12, createTime: '2025-09-01' },
+  { id: 't12', categoryId: 'user-risk', name: '疑似营销', color: '#f5222d', targetType: 'user', sort: 1, status: 'active', usageCount: 5, score: -20, createTime: '2025-09-01' },
+  { id: 't13', categoryId: 'user-risk', name: '需关注', color: '#faad14', targetType: 'user', sort: 2, status: 'active', usageCount: 12, score: -10, createTime: '2025-09-01' },
   // 用户标签 - 区域位置
-  { id: 't27', categoryId: 'user-location', name: '渝中区', color: '#1890ff', targetType: 'user', sort: 1, status: 'active', usageCount: 45, createTime: '2025-10-01' },
-  { id: 't28', categoryId: 'user-location', name: '江北区', color: '#52c41a', targetType: 'user', sort: 2, status: 'active', usageCount: 38, createTime: '2025-10-01' },
-  { id: 't29', categoryId: 'user-location', name: '沙坪坝区', color: '#722ed1', targetType: 'user', sort: 3, status: 'active', usageCount: 32, createTime: '2025-10-01' },
-  { id: 't30', categoryId: 'user-location', name: '南岸区', color: '#fa8c16', targetType: 'user', sort: 4, status: 'active', usageCount: 28, createTime: '2025-10-01' },
-  { id: 't31', categoryId: 'user-location', name: '九龙坡区', color: '#13c2c2', targetType: 'user', sort: 5, status: 'active', usageCount: 25, createTime: '2025-10-01' },
-  { id: 't32', categoryId: 'user-location', name: '巴南区', color: '#eb2f96', targetType: 'user', sort: 6, status: 'active', usageCount: 20, createTime: '2025-10-01' },
+  { id: 't27', categoryId: 'user-location', name: '渝中区', color: '#1890ff', targetType: 'user', sort: 1, status: 'active', usageCount: 45, score: 5, createTime: '2025-10-01' },
+  { id: 't28', categoryId: 'user-location', name: '江北区', color: '#52c41a', targetType: 'user', sort: 2, status: 'active', usageCount: 38, score: 5, createTime: '2025-10-01' },
+  { id: 't29', categoryId: 'user-location', name: '沙坪坝区', color: '#722ed1', targetType: 'user', sort: 3, status: 'active', usageCount: 32, score: 5, createTime: '2025-10-01' },
+  { id: 't30', categoryId: 'user-location', name: '南岸区', color: '#fa8c16', targetType: 'user', sort: 4, status: 'active', usageCount: 28, score: 5, createTime: '2025-10-01' },
+  { id: 't31', categoryId: 'user-location', name: '九龙坡区', color: '#13c2c2', targetType: 'user', sort: 5, status: 'active', usageCount: 25, score: 5, createTime: '2025-10-01' },
+  { id: 't32', categoryId: 'user-location', name: '巴南区', color: '#eb2f96', targetType: 'user', sort: 6, status: 'active', usageCount: 20, score: 5, createTime: '2025-10-01' },
   // 内容标签 - 内容主题
   { id: 't14', categoryId: 'content-topic', name: '养生保健', color: '#52c41a', targetType: 'content', sort: 1, status: 'active', usageCount: 156, createTime: '2025-06-01' },
   { id: 't15', categoryId: 'content-topic', name: '太极教学', color: '#722ed1', targetType: 'content', sort: 2, status: 'active', usageCount: 89, createTime: '2025-06-01' },
@@ -1160,6 +1160,8 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
   const [userTagEditModal, setUserTagEditModal] = useState(false);
   const [editUserTagUser, setEditUserTagUser] = useState<any>(null);
   const [editUserTagIds, setEditUserTagIds] = useState<string[]>([]);
+  // 补充用户标签：1 级分类选择
+  const [userTagPickerCatId, setUserTagPickerCatId] = useState<string>('');
 
   // 作品筛选状态
   const [postTypeFilter, setPostTypeFilter] = useState<string>('all');
@@ -1216,6 +1218,7 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
             onClick={() => {
               setEditUserTagUser(row);
               setEditUserTagIds(row.tags ? [...row.tags] : []);
+              setUserTagPickerCatId('');
               setUserTagEditModal(true);
             }}
             style={{ color: PRIMARY, cursor: 'pointer' }}
@@ -1416,30 +1419,27 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
           <div className="text-xs text-gray-400 mt-2">重置后用户需使用新密码重新登录，原密码立即失效。</div>
         </Modal>
 
-        {/* 用户标签编辑弹窗 */}
+        {/* 用户标签弹窗 - 当前已有标签 + 补充标签（参照作品标签 Modal） */}
         <Modal
           title={
             <Space>
-              <span>编辑用户标签</span>
-              <Tag color="blue">可多选</Tag>
+              <span>用户标签</span>
+              <Tag color="blue">共 {editUserTagIds.length} 个</Tag>
             </Space>
           }
           open={userTagEditModal}
-          onCancel={() => { setUserTagEditModal(false); setEditUserTagUser(null); setEditUserTagIds([]); }}
-          width={640}
+          onCancel={() => { setUserTagEditModal(false); setEditUserTagUser(null); setEditUserTagIds([]); setUserTagPickerCatId(''); }}
+          width={680}
           footer={[
-            <Button key="cancel" onClick={() => { setUserTagEditModal(false); setEditUserTagUser(null); setEditUserTagIds([]); }}>取消</Button>,
-            <Button key="save" type="primary" style={{ background: PRIMARY, borderColor: PRIMARY }}
+            <Button key="cancel" onClick={() => { setUserTagEditModal(false); setEditUserTagUser(null); setEditUserTagIds([]); setUserTagPickerCatId(''); }}>取消</Button>,
+            <Button key="confirm" type="primary" style={{ background: PRIMARY, borderColor: PRIMARY }}
               onClick={() => {
-                if (editUserTagUser) {
-                  editUserTagUser.tags = [...editUserTagIds];
-                  message.success('用户标签已保存');
-                }
                 setUserTagEditModal(false);
                 setEditUserTagUser(null);
                 setEditUserTagIds([]);
+                setUserTagPickerCatId('');
               }}>
-              保存 {editUserTagIds.length > 0 ? `(${editUserTagIds.length})` : ''}
+              确认
             </Button>,
           ]}
         >
@@ -1457,70 +1457,51 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
                 </div>
               </div>
 
-              {/* 标签选择区域 */}
+              {/* 当前已有标签 - 只读展示 */}
               <div className="mb-2">
                 <Text strong style={{ fontSize: 14 }}>
-                  <Tag color="orange" style={{ marginRight: 6 }}>编辑</Tag>
-                  为该用户选择合适的标签（可多选）：
+                  <Tag color="orange" style={{ marginRight: 6 }}>当前</Tag>
+                  当前用户已有标签：
                 </Text>
               </div>
 
-              {/* 按分类展示标签 */}
-              <div className="mb-3 p-3" style={{ border: '1px solid #f0f0f0', borderRadius: 8, maxHeight: 360, overflowY: 'auto' }}>
-                {TAG_CATEGORIES
-                  .filter(c => c.targetType === 'user')
-                  .sort((a, b) => a.sort - b.sort)
-                  .map(cat => {
-                    const catTags = TAGS.filter(t => t.categoryId === cat.id && t.targetType === 'user' && t.status === 'active');
-                    if (catTags.length === 0) return null;
-                    return (
-                      <div key={cat.id} style={{ marginBottom: 16 }}>
-                        <Text type="secondary" style={{ fontSize: 12, marginBottom: 8, display: 'block' }}>{cat.name}</Text>
-                        <div className="flex gap-2 flex-wrap">
-                          {catTags.map(tag => {
-                            const isSelected = editUserTagIds.includes(tag.id);
-                            return (
-                              <Tag key={tag.id}
-                                color={isSelected ? tag.color : undefined}
-                                style={{
-                                  cursor: 'pointer', padding: '2px 10px', fontSize: 13,
-                                  border: isSelected ? `1px solid ${tag.color}` : '1px solid #d9d9d9',
-                                  background: isSelected ? tag.color : '#fff',
-                                  color: isSelected ? '#fff' : tag.color,
-                                  transition: 'all 0.2s',
-                                }}
-                                onClick={() => {
-                                  setEditUserTagIds(prev =>
-                                    isSelected ? prev.filter(id => id !== tag.id) : [...prev, tag.id]
-                                  );
-                                }}
-                              >{tag.name}</Tag>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-
-              {/* 已选标签概览 */}
-              {editUserTagIds.length > 0 && (
-                <div className="p-3 rounded" style={{ background: '#f6ffed', border: '1px solid #b7eb8f' }}>
-                  <Text type="secondary" style={{ fontSize: 12 }}>已选择 {editUserTagIds.length} 个标签：</Text>
-                  <div className="mt-2 flex gap-2 flex-wrap">
-                    {editUserTagIds.map(tid => {
-                      const t = TAGS.find(tag => tag.id === tid);
-                      if (!t) return null;
-                      return (
-                        <Tag key={tid} color={t.color} closable
-                          onClose={() => setEditUserTagIds(prev => prev.filter(id => id !== tid))}>
-                          {t.name}
-                        </Tag>
-                      );
-                    })}
+              {/* 按分类分组展示已有标签 */}
+              <div className="mb-4 p-3" style={{ border: '1px solid #f0f0f0', borderRadius: 8, minHeight: 60 }}>
+                {editUserTagIds.length === 0 ? (
+                  <div className="text-center py-2">
+                    <Text type="secondary">暂无标签</Text>
                   </div>
-                </div>
-              )}
+                ) : (
+                  (() => {
+                    const cats = TAG_CATEGORIES
+                      .filter(c => c.targetType === 'user')
+                      .sort((a, b) => a.sort - b.sort);
+                    const lastCat = cats.slice(-1)[0];
+                    return cats.map(cat => {
+                      const catTags = TAGS.filter(t => t.categoryId === cat.id && editUserTagIds.includes(t.id));
+                      if (catTags.length === 0) return null;
+                      return (
+                        <div key={cat.id} style={{ marginBottom: cat === lastCat ? 0 : 12 }}>
+                          <Text type="secondary" style={{ fontSize: 12, marginBottom: 6, display: 'block' }}>
+                            {cat.name}
+                          </Text>
+                          <div className="flex gap-2 flex-wrap">
+                            {catTags.map(tag => (
+                              <Tag
+                                key={tag.id}
+                                color={tag.color}
+                                style={{ padding: '2px 10px', fontSize: 13 }}
+                              >
+                                {tag.name}
+                              </Tag>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()
+                )}
+              </div>
             </div>
           )}
         </Modal>
@@ -1639,6 +1620,7 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
             { key: 'info', label: '基本信息' },
             { key: 'posts', label: `作品管理 (${userPosts.length})` },
             { key: 'social', label: '社交关系' },
+            { key: 'tags', label: `用户标签 (${selectedUser?.tags?.length || 0})` },
             { key: 'points', label: '积分记录' },
             { key: 'logs', label: '登录日志' },
             { key: 'bans', label: '封禁记录' },
@@ -1844,7 +1826,54 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
             </Row>
           )}
 
-          {/* Tab 4: 积分记录 */}
+          {/* Tab 4: 用户标签 */}
+          {detailTab === 'tags' && (
+            <div>
+              {(() => {
+                const userTags = (selectedUser?.tags || [])
+                  .map((tid: string) => TAGS.find(t => t.id === tid))
+                  .filter(Boolean);
+                return (
+                  <Table
+                    dataSource={userTags}
+                    rowKey="id"
+                    size="small"
+                    pagination={false}
+                    columns={[
+                      {
+                        title: '标签名称',
+                        dataIndex: 'name',
+                        render: (v: string, row: any) => (
+                          <Tag color={row.color} style={{ marginRight: 0 }}>{v}</Tag>
+                        ),
+                      },
+                      {
+                        title: '所属分类',
+                        width: 160,
+                        render: (_: any, row: any) =>
+                          TAG_CATEGORIES.find(c => c.id === row.categoryId)?.name || '-',
+                      },
+                      {
+                        title: '标签分数',
+                        dataIndex: 'score',
+                        width: 120,
+                        render: (v: number) => (
+                          <span style={{
+                            color: v > 0 ? '#52c41a' : v < 0 ? '#ff4d4f' : '#8c8c8c',
+                            fontWeight: 600,
+                          }}>
+                            {v > 0 ? `+${v}` : v}
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
+                );
+              })()}
+            </div>
+          )}
+
+          {/* Tab 5: 积分记录 */}
           {detailTab === 'points' && (
             <div>
               <div className="flex justify-between items-center mb-4">
@@ -1875,7 +1904,7 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
             </div>
           )}
 
-          {/* Tab 5: 登录日志 */}
+          {/* Tab 6: 登录日志 */}
           {detailTab === 'logs' && (
             <Table
               dataSource={userLoginLogs}
@@ -1891,7 +1920,7 @@ const UserPage: React.FC<{ selectedUser?: any; setSelectedUser?: (user: any) => 
             />
           )}
 
-          {/* Tab 6: 封禁记录 */}
+          {/* Tab 7: 封禁记录 */}
           {detailTab === 'bans' && (
             <div>
               {userBanLogs.length > 0 ? (
@@ -2540,6 +2569,13 @@ const ContentPage: React.FC<{
   const [tagEditModal, setTagEditModal] = useState(false);
   const [editTagContent, setEditTagContent] = useState<any>(null);
   const [editTagIds, setEditTagIds] = useState<string[]>([]);
+  // 补充标签：1 级分类选择
+  const [contentTagPickerCatId, setContentTagPickerCatId] = useState<string>('');
+
+  // 帮用户批量上传作品
+  const [uploadModal, setUploadModal] = useState(false);
+  const [uploadUserId, setUploadUserId] = useState<number | undefined>(undefined);
+  const [uploadFileList, setUploadFileList] = useState<any[]>([]);
 
   const statusMap: Record<string, {color: string; label: string}> = {
     pending: { color: 'warning', label: '待审核' },
@@ -2609,10 +2645,12 @@ const ContentPage: React.FC<{
     setDetailModal(true);
   };
 
-  // 单条通过 → 打开打标弹窗
+  // 单条通过 → 打开审核弹窗（展示当前内容已有标签，不再打标）
   const handleApprove = (record: any) => {
     setTaggingContent(record);
     setSelectedTagIds(record.tags || []);
+    setBatchTagging(false);
+    setBatchTaggingIds([]);
     setTaggingModal(true);
   };
 
@@ -2623,11 +2661,10 @@ const ContentPage: React.FC<{
     setRejectModal(true);
   };
 
-  // 打标弹窗：确认打标 → 直接审核通过
+  // 审核弹窗：确认通过（不再为内容打标，仅维持作品既有标签）
   const confirmTaggingApprove = () => {
     if (batchTagging) {
       CONTENTS.filter(c => batchTaggingIds.includes(c.id)).forEach(c => {
-        c.tags = [...selectedTagIds];
         c.status = 'approved';
         c.reviewedAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
         c.reviewer = '当前审核员';
@@ -2635,7 +2672,6 @@ const ContentPage: React.FC<{
       message.success(`已批量通过 ${batchTaggingIds.length} 条内容`);
       setSelectedRowKeys([]);
     } else if (taggingContent) {
-      taggingContent.tags = [...selectedTagIds];
       taggingContent.status = 'approved';
       taggingContent.reviewedAt = dayjs().format('YYYY-MM-DD HH:mm:ss');
       taggingContent.reviewer = '当前审核员';
@@ -2693,6 +2729,94 @@ const ContentPage: React.FC<{
     setRejectType('custom');
   };
 
+  // ─── 帮用户批量上传作品 ───
+  // 打开弹窗（重置全部状态）
+  const openUploadModal = () => {
+    setUploadUserId(undefined);
+    setUploadFileList([]);
+    setUploadModal(true);
+  };
+
+  // 释放图片缩略图占用的 blob URL
+  const revokeThumb = (f: any) => {
+    if (f?.thumb && String(f.thumb).startsWith('blob:')) URL.revokeObjectURL(f.thumb);
+  };
+
+  // 上传文件变化：标题、描述默认取文件名（去扩展名）；仅图片生成 blob 缩略图
+  const handleUploadChange = ({ fileList }: any) => {
+    const next = fileList.map((f: any) => {
+      if (f.title !== undefined) return f;
+      const isVideo = (f.type || '').startsWith('video') || /\.(mp4|mov|avi|mkv|webm)$/i.test(f.name || '');
+      let thumb = '';
+      if (!isVideo && f.originFileObj) {
+        try { thumb = URL.createObjectURL(f.originFileObj); } catch { thumb = ''; }
+      }
+      const base = (f.name || '').replace(/\.[^.]+$/, '');
+      return {
+        ...f,
+        mediaType: isVideo ? 'video' : 'image',
+        thumb,
+        title: base,
+        content: base,
+      };
+    });
+    setUploadFileList(next);
+  };
+
+  // 修改某一行
+  const updateUploadRow = (uid: string, patch: any) => {
+    setUploadFileList(prev => prev.map(f => f.uid === uid ? { ...f, ...patch } : f));
+  };
+
+  // 删除某一行
+  const removeUploadRow = (uid: string) => {
+    setUploadFileList(prev => {
+      prev.filter(f => f.uid === uid).forEach(revokeThumb);
+      return prev.filter(f => f.uid !== uid);
+    });
+  };
+
+  // 关闭弹窗（取消）：释放缩略图并清空
+  const closeUploadModal = () => {
+    uploadFileList.forEach(revokeThumb);
+    setUploadFileList([]);
+    setUploadModal(false);
+  };
+
+
+  // 确认上传 → 以「待审核」状态插入内容列表
+  const submitUpload = () => {
+    if (uploadUserId === undefined) { message.error('请选择上传用户'); return; }
+    if (uploadFileList.length === 0) { message.error('请至少上传一个作品'); return; }
+    const emptyTitle = uploadFileList.findIndex((f: any) => !String(f.title || '').trim());
+    if (emptyTitle >= 0) { message.error(`第 ${emptyTitle + 1} 个作品缺少标题，请补全`); return; }
+    const emptyDesc = uploadFileList.findIndex((f: any) => !String(f.content || '').trim());
+    if (emptyDesc >= 0) { message.error(`第 ${emptyDesc + 1} 个作品缺少描述，请补全`); return; }
+    const user = USERS.find(u => u.id === uploadUserId);
+    const now = dayjs().format('YYYY-MM-DD HH:mm:ss');
+    let maxId = CONTENTS.reduce((m, c) => Math.max(m, c.id), 0);
+    uploadFileList.forEach((f: any) => {
+      maxId += 1;
+      CONTENTS.unshift({
+        id: maxId,
+        type: f.mediaType,
+        title: String(f.title).trim(),
+        author: user ? user.nickname : '未知用户',
+        authorId: uploadUserId,
+        createTime: now,
+        status: 'pending',
+        content: f.content || '',
+        likes: 0, comments: 0, favorites: 0, views: 0, shares: 0,
+        thumbnail: f.thumb || `https://picsum.photos/seed/${maxId}/400/300`,
+        duration: f.mediaType === 'video' ? '00:00' : undefined,
+      } as any);
+    });
+    message.success(`已为「${user ? user.nickname : '该用户'}」上传 ${uploadFileList.length} 个作品，等待审核`);
+    // 缩略图已交由内容列表继续使用，此处只清空列表、不释放 blob
+    setUploadFileList([]);
+    setUploadModal(false);
+  };
+
   const cols = [
     { title: '序号', width: 60, render: (_: any, __: any, index: number) => index + 1 },
     { title: '类型', dataIndex: 'type', width: 80, render: (v: string) =>
@@ -2711,6 +2835,7 @@ const ContentPage: React.FC<{
           onClick={() => {
             setEditTagContent(row);
             setEditTagIds(row.tags ? [...row.tags] : []);
+            setContentTagPickerCatId('');
             setTagEditModal(true);
           }}
           style={{ color: PRIMARY, cursor: 'pointer' }}
@@ -2744,7 +2869,9 @@ const ContentPage: React.FC<{
 
   return (
     <div>
-      <Title level={4} className="mb-4">{mode === 'review' ? '内容审核' : '内容列表'}</Title>
+      <div className="flex items-center justify-between mb-4">
+        <Title level={4} style={{ margin: 0 }}>{mode === 'review' ? '内容审核' : '内容列表'}</Title>
+      </div>
 
       {/* 统计卡片 */}
       {mode === 'review' ? (
@@ -2797,6 +2924,9 @@ const ContentPage: React.FC<{
                   style={{ width: 240 }} prefix={<SearchOutlined />} allowClear />
                 <DatePicker.RangePicker value={dateRange} onChange={setDateRange} placeholder={['开始日期', '结束日期']} style={{ width: 280 }} />
                 <Button icon={<ReloadOutlined />} onClick={resetFilters}>重置</Button>
+                <Button type="primary" icon={<UploadOutlined />} style={{ background: PRIMARY, borderColor: PRIMARY }} onClick={openUploadModal}>
+                  批量上传
+                </Button>
               </>
             ) : (
               // 列表模式：显示类型筛选 + 状态筛选 + 作者 + 关键词 + 日期
@@ -2968,12 +3098,17 @@ const ContentPage: React.FC<{
         )}
       </Modal>
 
-      {/* 打标弹窗 - 审核时打标签 */}
+      {/* 审核弹窗 - 通过时查看当前内容已有标签（不再打标） */}
       <Modal
         title={
           <Space>
-            <span>审核通过 - 打标</span>
-            <Tag color="blue">可多选</Tag>
+            <span>审核通过</span>
+            {taggingContent && !batchTagging && (taggingContent.tags?.length || 0) > 0 && (
+              <Tag color="blue">共 {taggingContent.tags.length} 个标签</Tag>
+            )}
+            {batchTagging && (
+              <Tag color="blue">共 {batchTaggingIds.length} 条</Tag>
+            )}
           </Space>
         }
         open={taggingModal}
@@ -2997,7 +3132,7 @@ const ContentPage: React.FC<{
           </Button>,
           <Button key="approve" type="primary" style={{ background: '#52c41a', borderColor: '#52c41a' }}
             onClick={confirmTaggingApprove}>
-            确认打标{selectedTagIds.length > 0 ? ` (${selectedTagIds.length})` : ''}
+            确认
           </Button>,
         ]}
       >
@@ -3007,10 +3142,10 @@ const ContentPage: React.FC<{
             {batchTagging ? (
               <div className="mb-4 p-3 bg-gray-50 rounded">
                 <div className="flex items-center gap-3 mb-2">
-                  <Tag color="blue">批量打标</Tag>
+                  <Tag color="blue">批量通过</Tag>
                   <Text strong style={{ fontSize: 15 }}>共 {batchTaggingIds.length} 条作品</Text>
                 </div>
-                <Text type="secondary">选中的作品将被打上相同的标签</Text>
+                <Text type="secondary">通过后将保留各作品现有标签</Text>
                 <div className="mt-2 flex gap-2 flex-wrap" style={{ maxHeight: 80, overflowY: 'auto' }}>
                   {CONTENTS.filter(c => batchTaggingIds.includes(c.id)).slice(0, 5).map(c => (
                     <Tag key={c.id} color={c.type === 'image' ? 'blue' : 'green'}>{c.title}</Tag>
@@ -3035,113 +3170,92 @@ const ContentPage: React.FC<{
               </div>
             )}
 
-            {/* 标签选择区域 */}
+            {/* 标签展示区域 - 仅展示已有标签，不再允许打标 */}
             <div className="mb-2">
               <Text strong style={{ fontSize: 14 }}>
-                <Tag color="orange" style={{ marginRight: 6 }}>打标</Tag>
-                请为{batchTagging ? '这批作品' : '该内容'}选择合适的标签（可多选）：
+                <Tag color="orange" style={{ marginRight: 6 }}>查看</Tag>
+                当前内容已有标签：
               </Text>
             </div>
 
-            {/* 按分类展示标签 */}
+            {/* 标签展示（按当前内容归属的分类合并，仅展示该内容已选中的标签） */}
             <div className="mb-3 p-3" style={{ border: '1px solid #f0f0f0', borderRadius: 8, maxHeight: 360, overflowY: 'auto' }}>
-              {TAG_CATEGORIES
-                .filter(c => c.targetType === 'content')
-                .sort((a, b) => a.sort - b.sort)
-                .map(cat => {
-                  const catTags = TAGS.filter(t => t.categoryId === cat.id && t.status === 'active');
+              {(() => {
+                const existingIds: string[] = batchTagging
+                  ? Array.from(new Set(
+                      CONTENTS.filter(c => batchTaggingIds.includes(c.id))
+                        .flatMap(c => c.tags || [])
+                    ))
+                  : (taggingContent?.tags || []);
+                const existingSet = new Set(existingIds);
+                if (existingIds.length === 0) {
+                  return (
+                    <div className="text-center py-6">
+                      <Text type="secondary">该内容暂无标签</Text>
+                    </div>
+                  );
+                }
+                const cats = TAG_CATEGORIES
+                  .filter(c => c.targetType === 'content')
+                  .sort((a, b) => a.sort - b.sort);
+                const lastCat = cats.slice(-1)[0];
+                return cats.map(cat => {
+                  const catTags = TAGS.filter(t => t.categoryId === cat.id && existingSet.has(t.id));
                   if (catTags.length === 0) return null;
                   return (
-                    <div key={cat.id} className="mb-3" style={{ marginBottom: cat === TAG_CATEGORIES.filter(c => c.targetType === 'content').slice(-1)[0] ? 0 : 16 }}>
+                    <div key={cat.id} style={{ marginBottom: cat === lastCat ? 0 : 16 }}>
                       <Text type="secondary" style={{ fontSize: 12, marginBottom: 8, display: 'block' }}>
                         {cat.name}
                       </Text>
                       <div className="flex gap-2 flex-wrap">
-                        {catTags.map(tag => {
-                          const isSelected = selectedTagIds.includes(tag.id);
-                          return (
-                            <Tag
-                              key={tag.id}
-                              color={isSelected ? tag.color : undefined}
-                              style={{
-                                cursor: 'pointer',
-                                padding: '2px 10px',
-                                fontSize: 13,
-                                border: isSelected ? `1px solid ${tag.color}` : '1px solid #d9d9d9',
-                                background: isSelected ? tag.color : '#fff',
-                                color: isSelected ? '#fff' : tag.color,
-                                transition: 'all 0.2s',
-                              }}
-                              onClick={() => {
-                                setSelectedTagIds(prev =>
-                                  isSelected
-                                    ? prev.filter(id => id !== tag.id)
-                                    : [...prev, tag.id]
-                                );
-                              }}
-                            >
-                              {tag.name}
-                            </Tag>
-                          );
-                        })}
+                        {catTags.map(tag => (
+                          <Tag
+                            key={tag.id}
+                            color={tag.color}
+                            style={{ padding: '2px 10px', fontSize: 13 }}
+                          >
+                            {tag.name}
+                          </Tag>
+                        ))}
                       </div>
                     </div>
                   );
-                })}
-
-              {TAGS.filter(t => t.targetType === 'content' && t.status === 'active').length === 0 && (
-                <div className="text-center py-8">
-                  <Text type="secondary">暂无可用标签，请先在标签管理中创建内容标签</Text>
-                </div>
-              )}
+                });
+              })()}
             </div>
 
-            {/* 已选标签概览 */}
-            {selectedTagIds.length > 0 && (
+            {batchTagging && (
               <div className="p-3 rounded" style={{ background: '#f6ffed', border: '1px solid #b7eb8f' }}>
-                <Text type="secondary" style={{ fontSize: 12 }}>已选择 {selectedTagIds.length} 个标签：</Text>
-                <div className="mt-2 flex gap-2 flex-wrap">
-                  {selectedTagIds.map(tid => {
-                    const t = TAGS.find(tag => tag.id === tid);
-                    if (!t) return null;
-                    return (
-                      <Tag key={tid} color={t.color} closable
-                        onClose={() => setSelectedTagIds(prev => prev.filter(id => id !== tid))}>
-                        {t.name}
-                      </Tag>
-                    );
-                  })}
-                </div>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  批量通过后，每条作品的标签将保持原有标签不变。
+                </Text>
               </div>
             )}
           </div>
         )}
       </Modal>
 
-      {/* 标签查看/编辑弹窗 */}
+      {/* 作品标签弹窗 - 展示当前标签 + 补充标签 */}
       <Modal
         title={
           <Space>
-            <span>编辑作品标签</span>
-            <Tag color="blue">可多选</Tag>
+            <span>作品标签</span>
+            <Tag color="blue">共 {editTagIds.length} 个</Tag>
           </Space>
         }
         open={tagEditModal}
-        onCancel={() => { setTagEditModal(false); setEditTagContent(null); setEditTagIds([]); }}
-        width={640}
+        onCancel={() => { setTagEditModal(false); setEditTagContent(null); setEditTagIds([]); setContentTagPickerCatId(''); }}
+        width={680}
         footer={[
-          <Button key="cancel" onClick={() => { setTagEditModal(false); setEditTagContent(null); setEditTagIds([]); }}>取消</Button>,
-          <Button key="save" type="primary" style={{ background: PRIMARY, borderColor: PRIMARY }}
+          <Button key="cancel" onClick={() => { setTagEditModal(false); setEditTagContent(null); setEditTagIds([]); setContentTagPickerCatId(''); }}>取消</Button>,
+          <Button key="confirm" type="primary" style={{ background: PRIMARY, borderColor: PRIMARY }}
             onClick={() => {
-              if (editTagContent) {
-                editTagContent.tags = [...editTagIds];
-                message.success('标签已保存');
-              }
               setTagEditModal(false);
               setEditTagContent(null);
               setEditTagIds([]);
+              setContentTagPickerCatId('');
             }}>
-            保存 {editTagIds.length > 0 ? `(${editTagIds.length})` : ''}
+            确认
           </Button>,
         ]}
       >
@@ -3163,70 +3277,51 @@ const ContentPage: React.FC<{
               </div>
             </div>
 
-            {/* 标签选择区域 */}
+            {/* 当前标签展示 - 只读 */}
             <div className="mb-2">
               <Text strong style={{ fontSize: 14 }}>
-                <Tag color="orange" style={{ marginRight: 6 }}>编辑</Tag>
-                为该作品选择合适的标签（可多选）：
+                <Tag color="orange" style={{ marginRight: 6 }}>当前</Tag>
+                当前作品已有标签：
               </Text>
             </div>
 
-            {/* 按分类展示标签 */}
-            <div className="mb-3 p-3" style={{ border: '1px solid #f0f0f0', borderRadius: 8, maxHeight: 360, overflowY: 'auto' }}>
-              {TAG_CATEGORIES
-                .filter(c => c.targetType === 'content')
-                .sort((a, b) => a.sort - b.sort)
-                .map(cat => {
-                  const catTags = TAGS.filter(t => t.categoryId === cat.id && t.status === 'active');
-                  if (catTags.length === 0) return null;
-                  return (
-                    <div key={cat.id} style={{ marginBottom: 16 }}>
-                      <Text type="secondary" style={{ fontSize: 12, marginBottom: 8, display: 'block' }}>{cat.name}</Text>
-                      <div className="flex gap-2 flex-wrap">
-                        {catTags.map(tag => {
-                          const isSelected = editTagIds.includes(tag.id);
-                          return (
-                            <Tag key={tag.id}
-                              color={isSelected ? tag.color : undefined}
-                              style={{
-                                cursor: 'pointer', padding: '2px 10px', fontSize: 13,
-                                border: isSelected ? `1px solid ${tag.color}` : '1px solid #d9d9d9',
-                                background: isSelected ? tag.color : '#fff',
-                                color: isSelected ? '#fff' : tag.color,
-                                transition: 'all 0.2s',
-                              }}
-                              onClick={() => {
-                                setEditTagIds(prev =>
-                                  isSelected ? prev.filter(id => id !== tag.id) : [...prev, tag.id]
-                                );
-                              }}
-                            >{tag.name}</Tag>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-
-            {/* 已选标签概览 */}
-            {editTagIds.length > 0 && (
-              <div className="p-3 rounded" style={{ background: '#f6ffed', border: '1px solid #b7eb8f' }}>
-                <Text type="secondary" style={{ fontSize: 12 }}>已选择 {editTagIds.length} 个标签：</Text>
-                <div className="mt-2 flex gap-2 flex-wrap">
-                  {editTagIds.map(tid => {
-                    const t = TAGS.find(tag => tag.id === tid);
-                    if (!t) return null;
-                    return (
-                      <Tag key={tid} color={t.color} closable
-                        onClose={() => setEditTagIds(prev => prev.filter(id => id !== tid))}>
-                        {t.name}
-                      </Tag>
-                    );
-                  })}
+            {/* 标签展示 */}
+            <div className="mb-4 p-3" style={{ border: '1px solid #f0f0f0', borderRadius: 8, minHeight: 60 }}>
+              {editTagIds.length === 0 ? (
+                <div className="text-center py-2">
+                  <Text type="secondary">暂无标签</Text>
                 </div>
-              </div>
-            )}
+              ) : (
+                (() => {
+                  const cats = TAG_CATEGORIES
+                    .filter(c => c.targetType === 'content')
+                    .sort((a, b) => a.sort - b.sort);
+                  const lastCat = cats.slice(-1)[0];
+                  return cats.map(cat => {
+                    const catTags = TAGS.filter(t => t.categoryId === cat.id && editTagIds.includes(t.id));
+                    if (catTags.length === 0) return null;
+                    return (
+                      <div key={cat.id} style={{ marginBottom: cat === lastCat ? 0 : 12 }}>
+                        <Text type="secondary" style={{ fontSize: 12, marginBottom: 6, display: 'block' }}>
+                          {cat.name}
+                        </Text>
+                        <div className="flex gap-2 flex-wrap">
+                          {catTags.map(tag => (
+                            <Tag
+                              key={tag.id}
+                              color={tag.color}
+                              style={{ padding: '2px 10px', fontSize: 13 }}
+                            >
+                              {tag.name}
+                            </Tag>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  });
+                })()
+              )}
+            </div>
           </div>
         )}
       </Modal>
@@ -3276,6 +3371,90 @@ const ContentPage: React.FC<{
             showCount
           />
         </div>
+      </Modal>
+
+      {/* 帮用户批量上传作品 Modal */}
+      <Modal
+        title="帮用户批量上传作品"
+        open={uploadModal}
+        onCancel={closeUploadModal}
+        width={800}
+        footer={[
+          <Button key="cancel" onClick={closeUploadModal}>取消</Button>,
+          <Button key="ok" type="primary" style={{ background: PRIMARY, borderColor: PRIMARY }} onClick={submitUpload}>
+            确认上传
+          </Button>,
+        ]}
+      >
+        {/* ① 选择用户 */}
+        <div className="mb-4">
+          <Text strong>选择用户 <Text type="danger">*</Text></Text>
+          <Select
+            className="mt-2"
+            style={{ width: '100%' }}
+            showSearch
+            placeholder="搜索昵称 / 手机号"
+            value={uploadUserId}
+            optionFilterProp="label"
+            onChange={(v: any) => setUploadUserId(v)}
+            options={USERS.filter(u => !(u as any).isOfficial).map(u => ({ label: `${u.nickname}（${u.phone}）`, value: u.id }))}
+          />
+        </div>
+
+        {/* ② 上传作品（标题、描述默认取文件名，可逐条修改） */}
+        <div className="mb-2">
+          <Text strong>上传作品 <Text type="danger">*</Text></Text>
+          <Text type="secondary" style={{ fontSize: 12 }}>（可多选，支持图文 / 视频，标题与描述自动取文件名）</Text>
+        </div>
+        <Upload.Dragger
+          multiple
+          accept="image/*,video/*"
+          showUploadList={false}
+          fileList={uploadFileList}
+          beforeUpload={() => false}
+          onChange={handleUploadChange}
+          style={{ padding: '4px 0', marginBottom: 12 }}
+        >
+          <p className="ant-upload-drag-icon" style={{ marginBottom: 4 }}><UploadOutlined style={{ color: PRIMARY }} /></p>
+          <p className="ant-upload-text" style={{ fontSize: 13 }}>点击或拖拽文件到此处上传</p>
+        </Upload.Dragger>
+
+        {uploadFileList.length > 0 ? (
+          <div style={{ maxHeight: 300, overflowY: 'auto' }}>
+            {uploadFileList.map((f: any) => (
+              <div key={f.uid} className="flex gap-3 items-start p-2 mb-2" style={{ border: '1px solid #f0f0f0', borderRadius: 8 }}>
+                {f.thumb ? (
+                  <img src={f.thumb} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
+                ) : (
+                  <div style={{ width: 56, height: 56, borderRadius: 6, flexShrink: 0, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {f.mediaType === 'video' ? <PlayCircleOutlined style={{ color: '#52c41a' }} /> : <FileImageOutlined style={{ color: '#1890ff' }} />}
+                  </div>
+                )}
+                <div className="flex-1" style={{ minWidth: 0 }}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Tag color={f.mediaType === 'video' ? 'green' : 'blue'} style={{ marginRight: 0 }}>
+                      {f.mediaType === 'video' ? '视频' : '图文'}
+                    </Tag>
+                    <Text type="secondary" style={{ fontSize: 12, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</Text>
+                    <Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={() => removeUploadRow(f.uid)} />
+                  </div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Text type="secondary" style={{ fontSize: 12, width: 28, flexShrink: 0 }}>标题</Text>
+                    <Input size="small" value={f.title} placeholder="作品标题（必填）"
+                      onChange={e => updateUploadRow(f.uid, { title: e.target.value })} />
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Text type="secondary" style={{ fontSize: 12, width: 28, flexShrink: 0, lineHeight: '24px' }}>描述</Text>
+                    <Input.TextArea size="small" style={{ flex: 1 }} rows={1} value={f.content} placeholder="作品描述（必填）"
+                      onChange={e => updateUploadRow(f.uid, { content: e.target.value })} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-3" style={{ color: '#bbb', fontSize: 12 }}>尚未上传作品</div>
+        )}
       </Modal>
     </div>
   );
@@ -8344,6 +8523,32 @@ const orderStatusMap: Record<string, { label: string; color: string }> = {
   completed: { label: '已完成', color: 'success' },
 };
 
+// ─── 订单物流信息（与手机端订单详情保持一致）──────────────
+const ORDER_EXPRESS = { company: '顺丰速运', no: 'SF1234567890' };
+
+const ORDER_LOGISTICS_STEPS = [
+  {
+    status: '已签收',
+    time: '2026-04-28 14:20',
+    desc: '[重庆市,渝中区]快件已签收，签收人凭取货码签收。如有疑问请联系站点电话：18800097769，可关注“顺丰速运”官方微信公众号获取实时物流信息',
+  },
+  {
+    status: '派件中',
+    time: '2026-04-28 09:54',
+    desc: '[重庆市,渝中区]快件已暂存至解放碑街道菜鸟驿站，如有取件码问题或找不到包裹等问题，请联系快递员【13330611122】，投诉电话【023-6127086】',
+  },
+  {
+    status: '运输中',
+    time: '2026-04-27 08:32',
+    desc: '[重庆市,渝中区]快件已到达重庆分拨中心，【物流问题无需找商家或平台，请致电（023-6127086）更快解决】',
+  },
+  {
+    status: '已揽件',
+    time: '2026-04-26 10:30',
+    desc: '[重庆市,渝中区]顺丰速运已揽收快件，快递员（李杰/13330611122），可关注“顺丰速运”官方微信公众号获取实时物流信息',
+  },
+];
+
 
 
 const OrderListPage: React.FC = () => {
@@ -8592,25 +8797,57 @@ const OrderListPage: React.FC = () => {
                           <Col span={8}><Text type="secondary">实际支付：</Text><Text strong style={{ color: PRIMARY }}>¥{detailOrder.payAmount.toFixed(2)}</Text></Col>
                         </Row>
                       </div>
-                      {/* 物流信息 */}
-                      <div className="mb-4">
-                        <div style={{ borderLeft: '3px solid #1a3a8a', paddingLeft: 8, fontWeight: 600, marginBottom: 12 }}>物流信息</div>
-                        {(['pending_receive', 'pending_review', 'completed'].includes(detailOrder.status)) ? (
-                          <Row gutter={[16, 8]}>
-                            <Col span={12}><Text type="secondary">物流公司：</Text><Text>中通快递</Text></Col>
-                            <Col span={12}><Text type="secondary">物流单号：</Text><Text>ZT7301283495021</Text></Col>
-                          </Row>
-                        ) : (
-                          <Row gutter={[16, 8]}>
-                            <Col span={12}><Text type="secondary">物流公司：</Text><Text type="secondary">-</Text></Col>
-                            <Col span={12}><Text type="secondary">物流单号：</Text><Text type="secondary">-</Text></Col>
-                          </Row>
-                        )}
-                      </div>
                       {/* 买家留言 */}
                       <div className="mb-4">
                         <div style={{ borderLeft: '3px solid #1a3a8a', paddingLeft: 8, fontWeight: 600, marginBottom: 12 }}>买家留言</div>
                         <div style={{ padding: '8px 12px', background: '#fafafa', borderRadius: 4, minHeight: 32 }}>{detailOrder.buyerMessage || '-'}</div>
+                      </div>
+                      {/* 物流信息 - 树状轨迹，最新状态在最上方，与手机端保持一致 */}
+                      <div className="mb-4">
+                        <div style={{ borderLeft: '3px solid #1a3a8a', paddingLeft: 8, fontWeight: 600, marginBottom: 12 }}>物流信息</div>
+                        {['pending_receive', 'pending_review', 'completed'].includes(detailOrder.status) ? (
+                          <>
+                            <Row gutter={[16, 8]} style={{ marginBottom: 12 }}>
+                              <Col span={12}><Text type="secondary">物流公司：</Text><Text>{ORDER_EXPRESS.company}</Text></Col>
+                              <Col span={12}><Text type="secondary">物流单号：</Text><Text>{ORDER_EXPRESS.no}</Text></Col>
+                            </Row>
+                            <div style={{ paddingLeft: 4 }}>
+                              <Timeline
+                                items={ORDER_LOGISTICS_STEPS.map((step, idx) => ({
+                                  dot: (
+                                    <span
+                                      style={{
+                                        display: 'inline-block',
+                                        width: 8,
+                                        height: 8,
+                                        borderRadius: '50%',
+                                        background: idx === 0 ? '#FF4D4F' : '#FFC2C2',
+                                        boxShadow: idx === 0 ? '0 0 0 3px rgba(255,77,79,0.12)' : 'none',
+                                        marginTop: 6,
+                                      }}
+                                    />
+                                  ),
+                                  children: (
+                                    <div style={{ marginTop: -2 }}>
+                                      <div className="flex items-baseline gap-2 flex-wrap">
+                                        <span style={{ fontSize: 13, fontWeight: 700, color: idx === 0 ? '#FF4D4F' : 'rgba(0,0,0,0.88)' }}>{step.status}</span>
+                                        <span style={{ fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>{step.time}</span>
+                                      </div>
+                                      <div style={{ fontSize: 12, color: idx === 0 ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.45)', lineHeight: 1.7, marginTop: 4 }}>{step.desc}</div>
+                                    </div>
+                                  ),
+                                }))}
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center" style={{ padding: '24px 0 20px', background: '#fafafa', borderRadius: 6 }}>
+                            <ShoppingOutlined style={{ fontSize: 26, color: '#d9d9d9' }} />
+                            <div style={{ fontSize: 12, color: '#bbb', marginTop: 8 }}>
+                              {detailOrder.status === 'pending_payment' ? '订单待支付，暂无物流信息' : '订单待发货，暂无物流信息'}
+                            </div>
+                          </div>
+                        )}
                       </div>
                       {/* 退款原因 */}
                       {refundStatuses[detailOrder.id] && (
@@ -8812,7 +9049,6 @@ const LEVEL2_MENU: Record<string, { key: string; label: string }[]> = {
     { key: 'service-provider', label: '服务商管理' },
   ],
   tag: [
-    { key: 'tag-user', label: '用户标签' },
     { key: 'tag-content', label: '内容标签' },
   ],
   points: [
@@ -8852,7 +9088,7 @@ const PAGE_TO_MODULE: Record<string, string> = {
   circle: 'circle',
   'activity-platform': 'activity',
   'service-order': 'service', 'service-provider': 'service',
-  'tag-user': 'tag', 'tag-content': 'tag',
+  'tag-content': 'tag',
   'points-record': 'points',
   push: 'push', headline: 'push',
   report: 'report',
@@ -8869,7 +9105,7 @@ const BREADCRUMB: Record<string, string> = {
   circle: '圈子列表',
   'activity-platform': '平台活动', 'activity-circle': '圈子活动',
   'service-order': '服务订单', 'service-provider': '服务商管理',
-  'tag-user': '用户标签', 'tag-content': '内容标签',
+  'tag-content': '内容标签',
   'points-record': '积分管理',
   push: '消息推送', headline: '巴渝头条', report: '举报处理',
   'permission-role': '角色管理',
